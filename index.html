@@ -39,7 +39,7 @@ var GOATCOUNTER_SITE = "stacked";
     if(!loaded) return;
     while(queue.length){
       var name=queue.shift();
-      try{ window.goatcounter.count({path:name, event:true}); }catch(e){}
+      try{ window.goatcounter.count({path:name, event:true, no_session:true}); }catch(e){}
     }
   }
   window.ping=function(name){
