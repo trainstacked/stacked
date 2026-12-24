@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="dark" />
 <meta name="theme-color" content="#171D25" />
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
@@ -68,9 +68,14 @@
     --yp-accent:#a9c8a4; --yp-bg:#07120f; --yp-bg2:#0a1a15; --yp-nav:rgba(7,18,15,.92); --yp-line:#23403a; --yp-icbg:rgba(169,200,164,.14); --yp-nibg:rgba(169,200,164,.16); --yp-pglow:rgba(169,200,164,.13);
     --share-accent:#087BD5; --share-pill:#087BD5; --share-pill-ink:#ffffff; --share-line:#394654; --share-div:#303B48;
   }
-  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent; touch-action:manipulation;}
-  html,body{touch-action:manipulation;}
-  button,input,select,textarea,label,.card,.stackitem,.panel{scroll-margin-bottom:190px;scroll-margin-top:12px; touch-action:manipulation;}
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  button,input,select,textarea,label,.card,.stackitem,.panel{scroll-margin-bottom:190px;scroll-margin-top:12px;}
+  /* Pinch zoom stays available everywhere. Double-tap zoom is off only
+     on the active workout screen, where fast rep-counter taps live;
+     touch-action:manipulation still allows panning and pinch zoom. */
+  body.workout-active, body.workout-active *{touch-action:manipulation;}
+  body.workout-active .draghandle{touch-action:none;}
+  .savewarn{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:400;background:var(--warn2-bg);border:1px solid var(--warn2-line);color:var(--warn2-ink);border-radius:12px;padding:10px 14px;font-size:14px;line-height:1.4;box-shadow:0 8px 24px rgba(0,0,0,.35);}
   html{scroll-behavior:smooth;scroll-padding-bottom:190px;scroll-padding-top:12px;height:100%;}
   body{margin:0;background:var(--bg);color:var(--ink);font-family:"Barlow",system-ui,sans-serif;font-size:16px;line-height:1.45;padding-bottom:0;display:flex;flex-direction:column;height:100vh;height:100dvh;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;}
   button,[role="button"],select,input,textarea,label.chip{min-height:48px;}
@@ -3265,13 +3270,6 @@ try{ if("audioSession" in navigator) navigator.audioSession.type="transient"; }c
       <div id="dislikeList"></div>
       <p class="small hidden" id="dislikeMsg" style="margin:8px 0 0;font-weight:600;color:var(--volt);"></p>
 
-      <label class="flabel" style="margin-top:16px;">Camera form check</label>
-      <p class="muted small" style="margin:0 0 8px;">Optional, in a workout under More. Counts reps and cues form on squats, push-ups, curls and overhead press. Calibrated to your body and range. On-device only — nothing recorded or uploaded.</p>
-      <p class="small" id="camFormCalStatus" style="font-weight:600;margin:0 0 8px;"></p>
-      <div class="chips">
-        <button class="chip" type="button" id="camFormRecalBtn">Calibrate camera</button>
-        <button class="chip" type="button" id="camFormClearBtn">Clear calibration</button>
-      </div>
 
       <label class="flabel" style="margin-top:16px;">Working around an injury — temporary</label>
       <p class="muted small" style="margin:0 0 8px;">Pick the area and your Coach rebuilds picks around it for a few days, then checks back. Separate from the permanent limitations note above.</p>
@@ -4088,7 +4086,6 @@ try{ if("audioSession" in navigator) navigator.audioSession.type="transient"; }c
           <button class="btn" id="moreSwap" type="button">Swap exercise</button>
           <button type="button" class="explink-btn" id="exDetailBtn">About this exercise ›</button>
           <button type="button" class="explink-btn wide" id="dislikeBtn" aria-pressed="false">👎 Not for me</button>
-          <button class="btn wide" id="moreCamForm" type="button">📷 Camera form check</button>
         </div>
         <label class="flabel" for="runNote" style="margin:16px 0 0;">Notes</label>
         <textarea class="more-note" id="runNote" placeholder="Anything to remember from this workout?"></textarea>
@@ -7232,6 +7229,10 @@ function showView(v){
   /* Yoga gets its own mood: body.yoga-mode swaps the header banner
      for the quiet yoga wordmark and shifts the page backdrop. */
   document.body.classList.toggle("yoga-mode", v==="yoga");
+  /* Active workout screen only: kills double-tap zoom (rep-counter
+     taps) while pinch zoom keeps working. Every exit path leaves
+     through showView, so the class always comes off with the view. */
+  document.body.classList.toggle("workout-active", v==="run");
   document.body.classList.toggle("noapphead", v==="today"||v==="library"||v==="build"||v==="coach");
   if(v==="yoga"){ if(typeof setYogaTab==="function") setYogaTab("home"); if(typeof renderYoga==="function") renderYoga(); }
   if(v!=="run"){ var _pv=$("poseVid"); if(_pv){ try{ _pv.pause(); }catch(e){} } }
@@ -11144,12 +11145,14 @@ var POSE_IMG={
  "plank drag":"assets/poses/plank-drag.jpg",
  "nordic curl eccentric":"assets/poses/nordic-curl-cam.jpg",
  "sissy squat":"assets/poses/sissy-squat.jpg",
- "table row":"assets/poses/table-row.jpg",
+ "table row":"assets/poses/table-row-cam.jpg",
  "archer push up":"assets/poses/archer-push-up.jpg","pseudo planche push up":"assets/poses/pseudo-planche-push-up.jpg",
  "hindu push up":"assets/poses/hindu-push-up.jpg","spiderman push up":"assets/poses/spiderman-push-up.jpg",
  "t push up":"assets/poses/t-push-up.jpg","scapular push up":"assets/poses/scapular-push-up.jpg",
- "windshield wipers":"assets/poses/windshield-wipers.jpg","frog pump":"assets/poses/frog-pump.jpg",
- "hamstring bridge walkout":"assets/poses/hamstring-bridge-walkout-cam.jpg","towel leg curl":"assets/poses/towel-leg-curl.jpg",
+ "windshield wipers":"assets/poses/windshield-wipers-cam.jpg","frog pump":"assets/poses/frog-pump.jpg",
+ "hamstring bridge walkout":"assets/poses/hamstring-bridge-walkout-cam.jpg","towel leg curl":"assets/poses/towel-leg-curl-cam.jpg","lateral squat shuffle":"assets/poses/lateral-squat-shuffle-cam.jpg","leg swings":"assets/poses/leg-swings-cam.jpg","lunge with a twist":"assets/poses/lunge-with-a-twist-cam.jpg","paused push up":"assets/poses/paused-push-up-cam.jpg","pistol squat":"assets/poses/pistol-squat-cam.jpg","planche lean":"assets/poses/planche-lean-cam.jpg","plank jack":"assets/poses/plank-jack-cam.jpg","plank reach":"assets/poses/plank-reach-cam.jpg","pogo hops":"assets/poses/pogo-hops-cam.jpg","pulse squats":"assets/poses/pulse-squats-cam.jpg","seated knee tuck":"assets/poses/seated-knee-tuck-cam.jpg","shadow boxing":"assets/poses/shadow-boxing-cam.jpg",
+ "shrimp squat":"assets/poses/shrimp-squat-cam.jpg",
+ "side lying hip abduction left":"assets/poses/side-lying-hip-abduction-left-cam.jpg","side lying hip abduction right":"assets/poses/side-lying-hip-abduction-right-cam.jpg","side lying leg raise":"assets/poses/side-lying-leg-raise-cam.jpg","single leg calf raise":"assets/poses/single-leg-calf-raise-cam.jpg","single leg glute bridge left":"assets/poses/single-leg-glute-bridge-left-cam.jpg","single leg glute bridge right":"assets/poses/single-leg-glute-bridge-right-cam.jpg","single leg hip thrust":"assets/poses/single-leg-hip-thrust-cam.jpg",
  "bear crawl hold":"assets/poses/bear-crawl-hold.jpg","plank to down dog":"assets/poses/plank-to-down-dog-cam.jpg",
  "prone snow angel":"assets/poses/prone-snow-angel-cam.jpg","prone y raise":"assets/poses/prone-y-raise-cam.jpg",
  "prone t raise":"assets/poses/prone-t-raise-cam.jpg","prone w press":"assets/poses/prone-w-press-cam.jpg",
@@ -11296,6 +11299,7 @@ var POSE_IMG={
  "hanging knee raise":"assets/poses/hanging-knee-raise-cam.jpg",
  "hanging leg raise":"assets/poses/hanging-leg-raise-cam.jpg",
  "decline dumbbell press":"assets/poses/decline-dumbbell-press-cam.jpg",
+ "incline dumbbell press":"assets/poses/incline-dumbbell-press-cam.jpg",
  "straight arm pulldown":"assets/poses/straight-arm-pulldown-cam.jpg",
  "a skips":"assets/poses/a-skips-cam.jpg",
  "fire hydrant":"assets/poses/fire-hydrant-cam.jpg",
@@ -12114,6 +12118,7 @@ var CAM_ANIM={
     replacing her still (deleted, zero refs). Steeper decline
     take swapped in; shallow take reused as flat bench press. */
  "decline dumbbell press":"assets/anim/decline-dumbbell-press.mp4",
+ "incline dumbbell press":"assets/anim/incline-dumbbell-press.mp4",
  "dumbbell bench press":"assets/anim/dumbbell-bench-press.mp4",
  /* Batch 16 (2026-12-17): Scout GIFs; lateral = side steps with
     arrows (Jeremy-approved on this one), monster = forward motion.
@@ -12134,7 +12139,23 @@ var CAM_ANIM={
  "hip gate openers":"assets/anim/hip-gate-openers.mp4",
  /* Batch 21 (2026-12-17): Scout GIF. Poster extracted; move had
     no still before (warm-up entry), so no deletion. */
- "hip hinge practice":"assets/anim/hip-hinge-practice.mp4"
+ "hip hinge practice":"assets/anim/hip-hinge-practice.mp4",
+"table row":"assets/anim/table-row.mp4",
+"towel leg curl":"assets/anim/towel-leg-curl.mp4",
+"windshield wipers":"assets/anim/windshield-wipers.mp4",
+"lateral squat shuffle":"assets/anim/lateral-squat-shuffle.mp4",
+"leg swings":"assets/anim/leg-swings.mp4", "lunge with a twist":"assets/anim/lunge-with-a-twist.mp4",
+ "paused push up":"assets/anim/paused-push-up.mp4",
+ "pistol squat":"assets/anim/pistol-squat.mp4",
+ "planche lean":"assets/anim/planche-lean.mp4",
+ "plank jack":"assets/anim/plank-jack.mp4",
+ "plank reach":"assets/anim/plank-reach.mp4",
+ "pogo hops":"assets/anim/pogo-hops.mp4",
+"pulse squats":"assets/anim/pulse-squats.mp4",
+"seated knee tuck":"assets/anim/seated-knee-tuck.mp4",
+"shadow boxing":"assets/anim/shadow-boxing.mp4",
+ "shrimp squat":"assets/anim/shrimp-squat.mp4",
+ "side lying hip abduction left":"assets/anim/side-lying-hip-abduction-left.mp4","side lying hip abduction right":"assets/anim/side-lying-hip-abduction-right.mp4","side lying leg raise":"assets/anim/side-lying-leg-raise.mp4","single leg calf raise":"assets/anim/single-leg-calf-raise.mp4","single leg glute bridge left":"assets/anim/single-leg-glute-bridge-left.mp4","single leg glute bridge right":"assets/anim/single-leg-glute-bridge-right.mp4","single leg hip thrust":"assets/anim/single-leg-hip-thrust.mp4"
 };
 /* Raw demo lookup for the workout side (Motions shelf claims);
    vidFor() is the reduced-motion-gated version surfaces play. */
@@ -12510,10 +12531,10 @@ var GALLERY_EX_PICS=[
  ["Spiderman Push-Up","assets/poses/spiderman-push-up.jpg"],
  ["T Push-Up","assets/poses/t-push-up.jpg"],
  ["Scapular Push-Up","assets/poses/scapular-push-up.jpg"],
- ["Windshield Wipers","assets/poses/windshield-wipers.jpg"],
+ ["Windshield Wipers","assets/poses/windshield-wipers-cam.jpg"],
  ["Frog Pump","assets/poses/frog-pump.jpg"],
  ["Hamstring Bridge Walkout","assets/poses/hamstring-bridge-walkout-cam.jpg"],
- ["Towel Leg Curl","assets/poses/towel-leg-curl.jpg"],
+ ["Towel Leg Curl","assets/poses/towel-leg-curl-cam.jpg"],
  ["Bear Crawl Hold","assets/poses/bear-crawl-hold.jpg"],
  ["Plank to Down Dog","assets/poses/plank-to-down-dog-cam.jpg"],
  ["Prone Snow Angel","assets/poses/prone-snow-angel-cam.jpg"],
@@ -15254,10 +15275,47 @@ function memLoad(){
   memCache=memNormalize(memFallback);
   return memCache;
 }
+/* Save failures must never be silent: if this device refuses a write
+   (storage full, private browsing), warn once and keep the banner up
+   until a save succeeds again. */
+var saveWarnOn=false;
+function saveWarnShow(){
+  if(saveWarnOn) return;
+  saveWarnOn=true;
+  try{
+    var b=document.getElementById("saveWarnBanner");
+    if(!b){
+      b=document.createElement("div");
+      b.id="saveWarnBanner"; b.className="savewarn"; b.setAttribute("role","alert");
+      b.textContent="Couldn't save on this device — export a backup so you don't lose your history.";
+      document.body.appendChild(b);
+    }
+    b.classList.remove("hidden");
+  }catch(e){}
+  if(typeof toast==="function") toast("Couldn't save on this device — export a backup");
+}
+function saveWarnClear(){
+  if(!saveWarnOn) return;
+  saveWarnOn=false;
+  try{ var b=document.getElementById("saveWarnBanner"); if(b) b.classList.add("hidden"); }catch(e){}
+}
+function storageSet(key, value){
+  try{ localStorage.setItem(key, value); saveWarnClear(); return true; }
+  catch(e){ saveWarnShow(); return false; }
+}
 function memSave(){
   var m=memLoad();
-  memFallback=memNormalize(m);
-  try{ localStorage.setItem(MEM_KEY, JSON.stringify(m)); }catch(e){}
+  /* The normalized object is canonical: cache, fallback, stored
+     JSON, and backup export must all agree. Sync the cache object
+     in place (same identity, so references other code holds stay
+     valid), dropping any transient extra fields, and persist
+     exactly the normalized shape. */
+  var normalized=memNormalize(m);
+  Object.keys(m).forEach(function(k){ if(!(k in normalized)) delete m[k]; });
+  Object.keys(normalized).forEach(function(k){ m[k]=normalized[k]; });
+  memCache=m;
+  memFallback=memNormalize(normalized);
+  return storageSet(MEM_KEY, JSON.stringify(normalized));
 }
 /* The user's OWN coach goals, entered in the Coach tab and saved in
    this same on-device store — goal type + focus areas. Nothing about
@@ -16035,10 +16093,12 @@ document.querySelectorAll("#effortGrid [data-effort]").forEach(function(b){
    code (base64 of the same JSON). Import restores both stores. */
 function buildBackupObject(){
   if(typeof persistCoachBuilt==="function") persistCoachBuilt();
-  var m=memLoad();
   var plan=null; try{ plan=coachPlan || JSON.parse(localStorage.getItem(COACH_KEY)||"null"); }catch(e){}
+  /* Export the complete normalized memory, not a hand-picked field
+     list: every saved property rides along, including ones added
+     later, so a restore can never silently drop a feature's data. */
   return {app:"Stacked", kind:"stacked-backup", v:1, exportedAt:new Date().toISOString(),
-          memory:{history:m.history, weights:m.weights, gearWeights:m.gearWeights||{}, goals:m.goals, voice:m.voice||"", quiet:!!m.quiet, listen:!!m.listen, alwaysOn:m.alwaysOn!==false, lastPerf:m.lastPerf||{}, onboardDismissed:!!m.onboardDismissed, nickname:m.nickname||"", nicknameAsked:!!m.nicknameAsked, perfLog:m.perfLog||[], readiness:m.readiness||null, planner:m.planner||{rest:{},swaps:{}}, autoStack:(m.autoStack && typeof m.autoStack==="object") ? m.autoStack : {ids:[],sig:null}, myStacksSort:m.myStacksSort||"newest", myStacksOpen:m.myStacksOpen!==false, askDirectives:m.askDirectives||[], askSore:m.askSore||null, moveDislikes:m.moveDislikes||[], injury:m.injury||null, coachPhase2:m.coachPhase2||null, coachPhase3:m.coachPhase3||null, coverageTarget:m.coverageTarget, cardioTarget:m.cardioTarget, coachBuilt:m.coachBuilt||[], customRoutines:m.customRoutines||[], profile:m.profile||null, shantiType:m.shantiType||"Full Body", shantiBodyParts:(Array.isArray(m.shantiBodyParts) ? m.shantiBodyParts : null), shantiFocus:(typeof m.shantiFocus==="string" ? m.shantiFocus : null)},
+          memory:memNormalize(memLoad()),
           coachPlan:plan};
 }
 function backupCode(obj){
@@ -16047,13 +16107,325 @@ function backupCode(obj){
   var bin=""; bytes.forEach(function(b){ bin+=String.fromCharCode(b); });
   return "STACKED1."+btoa(bin);
 }
-function parseBackup(text){
-  var t=String(text||"").trim();
-  if(!t) return null;
-  try{ var direct=JSON.parse(t); if(direct && (direct.memory || Array.isArray(direct.history))) return direct; }catch(e){}
-  var m=t.match(/STACKED1\.([A-Za-z0-9+/=]+)/);
-  if(m){ try{ var bin=atob(m[1]); var bytes=new Uint8Array(bin.length); for(var i=0;i<bin.length;i++) bytes[i]=bin.charCodeAt(i); return JSON.parse(new TextDecoder("utf-8").decode(bytes)); }catch(e){ return null; } }
+function backupIsPlainObject(v){ return !!v && typeof v==="object" && !Array.isArray(v); }
+/* Validate a parsed backup BEFORE anything on this device is touched.
+   Identity/version are checked when present; legacy backups without
+   them still restore when the structure is valid. Returns
+   {ok:true, memory, coachPlan, hasCoachPlan} or {ok:false, error}. */
+/* ---- Phase 1.5: deep backup validation ----
+   Phase 1 checked the envelope; this checks the contents are safe
+   for the app to consume, entry by entry, BEFORE anything on this
+   device is touched. Rules (Mynilla + Scout design):
+   - One malformed entry rejects the WHOLE backup. Never silently
+     discard entries and report success.
+   - Rejection names the section, the count, and entry positions.
+   - Unknown extra fields are allowed (forward compatibility);
+     known fields are type-checked when present, and fields the
+     app always writes are required. Older backups missing later
+     optional fields still restore.
+   - Types plus impossible values only (negative reps, etc.) —
+     never plausibility policing, never silent clamping.
+   - Generous size caps, far above real use (history caps at 200
+     in-app, routines at 60, flows at 20, items at 80), as a
+     corruption guard.
+   - Validation only inspects; it never mutates the import.
+   Schemas are derived from the actual write paths: recordFinish /
+   recordRunFinish (history), persistShantiFlows, persistCustom-
+   Routines, persistCoachBuilt, applyCoachPayload (coachPlan), and
+   the item tuple [name, how, sets, type, amount, label, rest?]. */
+var BACKUP_CAPS={inputChars:8000000, history:5000, routines:500, flows:500,
+                 items:200, depth:12, entryChars:262144};
+function backupIsNonNegInt(v){ return typeof v==="number" && isFinite(v) && Math.floor(v)===v && v>=0; }
+function backupIsNonNegNum(v){ return typeof v==="number" && isFinite(v) && v>=0; }
+function backupIsDateKey(v){
+  if(typeof v!=="string") return false;
+  var m=v.match(/^(\d{4})-(\d{2})-(\d{2})$/); if(!m) return false;
+  var mo=+m[2], d=+m[3];
+  return mo>=1 && mo<=12 && d>=1 && d<=31; /* future dates allowed: clock differences are real */
+}
+function backupDepth(v, depth){
+  if(!v || typeof v!=="object") return depth;
+  if(depth>BACKUP_CAPS.depth) return depth;
+  var max=depth, k;
+  if(Array.isArray(v)){ for(k=0;k<v.length;k++) max=Math.max(max, backupDepth(v[k], depth+1)); }
+  else { for(k in v) max=Math.max(max, backupDepth(v[k], depth+1)); }
+  return max;
+}
+function backupEntryTooBig(entry){
+  try{ return JSON.stringify(entry).length>BACKUP_CAPS.entryChars; }catch(e){ return true; }
+}
+/* One exercise item tuple. Required: name. Known slots type-checked
+   when present; trailing slots may be absent in older saves. */
+function backupItemOk(it){
+  if(!Array.isArray(it) || !it.length) return false;
+  if(typeof it[0]!=="string" || !it[0].trim()) return false;
+  if(it.length>1 && it[1]!=null && typeof it[1]!=="string") return false;
+  if(it.length>2 && it[2]!=null && !backupIsNonNegInt(it[2])) return false;
+  if(it.length>3 && it[3]!=null && it[3]!=="r" && it[3]!=="t") return false;
+  if(it.length>4 && it[4]!=null && !backupIsNonNegNum(it[4])) return false;
+  if(it.length>5 && it[5]!=null && typeof it[5]!=="string") return false;
+  if(it.length>6 && it[6]!=null && !backupIsNonNegNum(it[6])) return false;
+  return true;
+}
+function backupRoutineOk(r){
+  if(!backupIsPlainObject(r)) return false;
+  if(typeof r.id!=="string" || !r.id) return false;
+  if(typeof r.name!=="string") return false;
+  if(!Array.isArray(r.items) || r.items.length>BACKUP_CAPS.items) return false;
+  for(var i=0;i<r.items.length;i++) if(!backupItemOk(r.items[i])) return false;
+  var strOpt=["cat","level","desc","focus","focusKey","runMode","format","objective","runType"];
+  for(var j=0;j<strOpt.length;j++){
+    var f=strOpt[j];
+    if(f in r && r[f]!=null && typeof r[f]!=="string") return false;
+  }
+  if("savedAt" in r && r.savedAt!=null && !backupIsNonNegNum(r.savedAt)) return false;
+  if("mins" in r && r.mins!=null && !backupIsNonNegNum(r.mins)) return false;
+  if("tags" in r && r.tags!=null && !Array.isArray(r.tags)) return false;
+  if("bodyTags" in r && r.bodyTags!=null && !Array.isArray(r.bodyTags)) return false;
+  if("gear" in r && r.gear!=null && !Array.isArray(r.gear) && !backupIsPlainObject(r.gear)) return false;
+  return !backupEntryTooBig(r);
+}
+function backupHistoryOk(h){
+  if(!backupIsPlainObject(h)) return false;
+  if(!backupIsDateKey(h.date)) return false;
+  if("ts" in h && h.ts!=null && !backupIsNonNegNum(h.ts)) return false;
+  /* names is required: both write paths always set it, and
+     renderMemory joins it unguarded — a nameless entry would
+     restore cleanly then crash the history render. */
+  if(!Array.isArray(h.names)) return false;
+  for(var i=0;i<h.names.length;i++) if(typeof h.names[i]!=="string") return false;
+  if("moves" in h && h.moves!=null){
+    if(!Array.isArray(h.moves)) return false;
+    for(var j=0;j<h.moves.length;j++) if(typeof h.moves[j]!=="string") return false;
+  }
+  if("missed" in h && h.missed!=null && !Array.isArray(h.missed)) return false;
+  var intOpt=["sets","skipped","planned"];
+  for(var k=0;k<intOpt.length;k++){
+    var f=intOpt[k];
+    if(f in h && h[f]!=null && !backupIsNonNegInt(h[f])) return false;
+  }
+  if("mins" in h && h.mins!=null && !backupIsNonNegNum(h.mins)) return false;
+  if("effort" in h && h.effort!=null && !backupIsNonNegNum(h.effort)) return false;
+  if("note" in h && h.note!=null && typeof h.note!=="string") return false;
+  if("setLogs" in h && h.setLogs!=null){
+    if(!Array.isArray(h.setLogs) || h.setLogs.length>1000) return false;
+    for(var n=0;n<h.setLogs.length;n++){
+      var sl=h.setLogs[n];
+      if(!backupIsPlainObject(sl)) return false;
+      if(typeof sl.name!=="string") return false;
+      if("type" in sl && sl.type!=null && sl.type!=="r" && sl.type!=="t") return false;
+      if("target" in sl && sl.target!=null && !backupIsNonNegNum(sl.target)) return false;
+      if("actual" in sl && sl.actual!=null && !backupIsNonNegInt(sl.actual)) return false;
+      if("weight" in sl && sl.weight!=null && !backupIsNonNegNum(sl.weight)) return false;
+    }
+  }
+  if("run" in h && h.run!=null){
+    if(!backupIsPlainObject(h.run)) return false;
+    var runNum=["distanceMi","totalSec","avgPaceSec"];
+    for(var q=0;q<runNum.length;q++){
+      var rf=runNum[q];
+      if(rf in h.run && h.run[rf]!=null && !backupIsNonNegNum(h.run[rf])) return false;
+    }
+    if("laps" in h.run && h.run.laps!=null && !Array.isArray(h.run.laps)) return false;
+  }
+  var cdwu=["cd","wu"];
+  for(var w=0;w<cdwu.length;w++){
+    var cf=cdwu[w];
+    if(cf in h && h[cf]!=null){
+      if(!backupIsPlainObject(h[cf])) return false;
+      if("planned" in h[cf] && h[cf].planned!=null && !backupIsNonNegNum(h[cf].planned)) return false;
+      if("done" in h[cf] && h[cf].done!=null && !backupIsNonNegNum(h[cf].done)) return false;
+    }
+  }
+  return !backupEntryTooBig(h);
+}
+function backupCoachPlanOk(plan){
+  /* coachBoot requires ids (non-empty) + routines arrays; the rest
+     is display metadata, type-checked when present. */
+  if(!Array.isArray(plan.ids) || !plan.ids.length || plan.ids.length>BACKUP_CAPS.routines) return false;
+  for(var i=0;i<plan.ids.length;i++) if(typeof plan.ids[i]!=="string" || !plan.ids[i]) return false;
+  if(!Array.isArray(plan.routines) || plan.routines.length>BACKUP_CAPS.routines) return false;
+  for(var j=0;j<plan.routines.length;j++) if(!backupRoutineOk(plan.routines[j])) return false;
+  var strOpt=["sig","title","note","date","received","wu","cd"];
+  for(var k=0;k<strOpt.length;k++){
+    var f=strOpt[k];
+    if(f in plan && plan[f]!=null && typeof plan[f]!=="string") return false;
+  }
+  return true;
+}
+/* Returns null when clean, else a user-facing rejection naming the
+   section, count, and entry positions. */
+function backupDeepCheck(memIn, coachPlan){
+  function sectionError(label, badIdx){
+    var shown=badIdx.slice(0,5).map(function(i){ return "#"+(i+1); }).join(", ");
+    if(badIdx.length>5) shown+=", …";
+    return "That backup is damaged: "+badIdx.length+" "+label+(badIdx.length===1?" entry is":" entries are")+
+           " unreadable ("+shown+") — nothing was restored.";
+  }
+  function scan(list, okFn, label, cap){
+    if(list.length>cap) return "That backup is damaged: too many "+label+" entries — nothing was restored.";
+    var bad=[];
+    for(var i=0;i<list.length;i++) if(!okFn(list[i])) bad.push(i);
+    return bad.length ? sectionError(label, bad) : null;
+  }
+  if(backupDepth(memIn,0)>BACKUP_CAPS.depth || (coachPlan && backupDepth(coachPlan,0)>BACKUP_CAPS.depth))
+    return "That backup is damaged: its data is nested too deeply — nothing was restored.";
+  var err=scan(memIn.history, backupHistoryOk, "workout history", BACKUP_CAPS.history);
+  if(err) return err;
+  if(Array.isArray(memIn.shantiFlows)){
+    err=scan(memIn.shantiFlows, backupRoutineOk, "yoga flow", BACKUP_CAPS.flows);
+    if(err) return err;
+  }
+  if(Array.isArray(memIn.customRoutines)){
+    err=scan(memIn.customRoutines, backupRoutineOk, "custom routine", BACKUP_CAPS.routines);
+    if(err) return err;
+  }
+  if(Array.isArray(memIn.coachBuilt)){
+    err=scan(memIn.coachBuilt, backupRoutineOk, "Coach-built workout", BACKUP_CAPS.routines);
+    if(err) return err;
+  }
+  if(coachPlan && !backupCoachPlanOk(coachPlan))
+    return "That backup's Coach plan is damaged — nothing was restored.";
   return null;
+}
+function validateBackupObject(obj){
+  function bad(error){ return {ok:false, error:error}; }
+  if(!backupIsPlainObject(obj)) return bad("That doesn't look like a Stacked backup — check you pasted the whole code or picked the right file.");
+  if("app" in obj && obj.app!=="Stacked") return bad("That backup is from a different app — nothing was restored.");
+  if("kind" in obj && obj.kind!=="stacked-backup") return bad("That file isn't a Stacked backup — nothing was restored.");
+  if("v" in obj){
+    if(typeof obj.v!=="number" || !isFinite(obj.v) || Math.floor(obj.v)!==obj.v || obj.v<1)
+      return bad("That backup's version is damaged — nothing was restored.");
+    if(obj.v>1) return bad("That backup was made by a newer version of Stacked — update the app, then restore. Nothing was changed.");
+  }
+  var hasCoachPlan=("coachPlan" in obj);
+  if(hasCoachPlan && obj.coachPlan!==null && !backupIsPlainObject(obj.coachPlan))
+    return bad("That backup's Coach plan is damaged — nothing was restored.");
+  var memIn;
+  if("memory" in obj){
+    if(!backupIsPlainObject(obj.memory)) return bad("That backup's saved data is damaged — nothing was restored.");
+    memIn=obj.memory;
+  } else {
+    memIn=obj; /* legacy backup: the memory object itself */
+  }
+  if(!Array.isArray(memIn.history)) return bad("That backup has no workout history in it — nothing was restored.");
+  var arrayFields=["perfLog","askDirectives","moveDislikes","shantiBodyParts","shantiFlowTags","shantiFlows","coachBuilt","customRoutines"];
+  for(var i=0;i<arrayFields.length;i++){
+    var af=arrayFields[i];
+    if(af in memIn && memIn[af]!==null && !Array.isArray(memIn[af]))
+      return bad("That backup is damaged ("+af+") — nothing was restored.");
+  }
+  var objectFields=["weights","gearWeights","goals","lastPerf","readiness","planner","autoStack","askSore","injury","coachPhase2","coachPhase3","profile","flow","camForm"];
+  for(var j=0;j<objectFields.length;j++){
+    var of=objectFields[j];
+    if(of in memIn && memIn[of]!==null && !backupIsPlainObject(memIn[of]))
+      return bad("That backup is damaged ("+of+") — nothing was restored.");
+  }
+  var stringFields=["voice","nickname","myStacksSort","shantiType","shantiFocus","shantiPickLevel","shantiBuildLevel","shantiFlowDiff"];
+  for(var k=0;k<stringFields.length;k++){
+    var sf=stringFields[k];
+    if(sf in memIn && memIn[sf]!==null && typeof memIn[sf]!=="string")
+      return bad("That backup is damaged ("+sf+") — nothing was restored.");
+  }
+  var numberFields=["coverageTarget","cardioTarget","shantiMins","shantiFlowMins"];
+  for(var n=0;n<numberFields.length;n++){
+    var nf=numberFields[n];
+    if(nf in memIn && memIn[nf]!==null && (typeof memIn[nf]!=="number" || !isFinite(memIn[nf])))
+      return bad("That backup is damaged ("+nf+") — nothing was restored.");
+  }
+  var deepErr=backupDeepCheck(memIn, hasCoachPlan ? obj.coachPlan : null);
+  if(deepErr) return bad(deepErr);
+  return {ok:true, memory:memIn, coachPlan:hasCoachPlan ? obj.coachPlan : undefined, hasCoachPlan:hasCoachPlan};
+}
+function parseBackupResult(text){
+  var t=String(text||"").trim();
+  /* Size guard before parsing: a real backup is far smaller than
+     this; anything bigger is corruption, not a restore. */
+  if(t.length>BACKUP_CAPS.inputChars)
+    return {ok:false, error:"That backup is far too large to be a Stacked backup — nothing was restored."};
+  if(!t) return {ok:false, error:"Paste a backup code or pick a backup file first — nothing was restored."};
+  var obj=null, parsed=false;
+  try{ obj=JSON.parse(t); parsed=true; }catch(e){}
+  if(!parsed){
+    /* The whole trimmed input must be exactly one backup code: no
+       prefix text, no trailing garbage, no second code, and valid
+       base64 padding. Surrounding whitespace was trimmed above. */
+    var m=t.match(/^STACKED1\.((?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?)$/);
+    if(m && m[1]){ try{ var bin=atob(m[1]); var bytes=new Uint8Array(bin.length); for(var i=0;i<bin.length;i++) bytes[i]=bin.charCodeAt(i); obj=JSON.parse(new TextDecoder("utf-8").decode(bytes)); parsed=true; }catch(e){ parsed=false; } }
+  }
+  if(!parsed) return {ok:false, error:"That doesn't look like a Stacked backup — check you pasted the whole code or picked the right file."};
+  return validateBackupObject(obj);
+}
+function parseBackup(text){
+  var r=parseBackupResult(text);
+  return r.ok ? {memory:r.memory, coachPlan:r.coachPlan} : null;
+}
+function backupInventory(check){
+  var m=check.memory||{};
+  function count(v){ return Array.isArray(v) ? v.length : 0; }
+  return {workouts:count(m.history), customRoutines:count(m.customRoutines),
+          yogaFlows:count(m.shantiFlows),
+          coachPlan:check.hasCoachPlan ? (check.coachPlan ? "yes" : "none") : "not included"};
+}
+/* Restore a validated backup and verify both writes by reading them
+   back. Success is only reported when what is stored matches what was
+   written. On any failure, best-effort rollback to the previous data. */
+function restoreBackup(check){
+  var prevCache=memCache;
+  /* Snapshot first, and know whether each snapshot read actually
+     succeeded: a failed read is NOT an absent key. If either
+     required snapshot cannot be read, abort before any writes —
+     otherwise a later rollback could delete data it never saw. */
+  var prevMemRaw=null, prevCoachRaw=null;
+  var memSnapOk=false, coachSnapOk=false;
+  try{ prevMemRaw=localStorage.getItem(MEM_KEY); memSnapOk=true; }catch(e){}
+  if(check.hasCoachPlan){
+    try{ prevCoachRaw=localStorage.getItem(COACH_KEY); coachSnapOk=true; }catch(e){}
+  } else {
+    coachSnapOk=true; /* Coach key will not be touched */
+  }
+  if(!memSnapOk || !coachSnapOk){
+    return {ok:false, memOk:false, coachOk:false, rolledBack:true, aborted:true};
+  }
+  var memOk=false, coachOk=true, coachTouched=false;
+  try{
+    memCache=memNormalize(check.memory);
+    memOk=memSave();
+    if(memOk){
+      try{ memOk=(localStorage.getItem(MEM_KEY)===JSON.stringify(memCache)); }catch(e){ memOk=false; }
+    }
+    if(memOk && check.hasCoachPlan){
+      coachTouched=true;
+      if(check.coachPlan){
+        var coachJson=JSON.stringify(check.coachPlan);
+        coachOk=storageSet(COACH_KEY, coachJson);
+        if(coachOk){ try{ coachOk=(localStorage.getItem(COACH_KEY)===coachJson); }catch(e){ coachOk=false; } }
+      } else {
+        try{ localStorage.removeItem(COACH_KEY); coachOk=(localStorage.getItem(COACH_KEY)===null); }
+        catch(e){ saveWarnShow(); coachOk=false; }
+      }
+    }
+  }catch(e){
+    /* Unexpected exception anywhere in the transaction: treat as a
+       failed restore and fall through to rollback. Never report
+       success, never throw to the handler. */
+    if(memOk && !coachTouched) coachOk=false;
+    memOk=false;
+  }
+  if(memOk && coachOk) return {ok:true, workouts:memCache.history.length};
+  /* Failure: try to put the previous data back exactly as it was. */
+  var rolledBack=true;
+  function rollbackKey(key, prevRaw){
+    try{
+      if(localStorage.getItem(key)===prevRaw) return true; /* never changed */
+      if(prevRaw===null) localStorage.removeItem(key); else localStorage.setItem(key, prevRaw);
+      return localStorage.getItem(key)===prevRaw;
+    }catch(e){ return false; }
+  }
+  if(!rollbackKey(MEM_KEY, prevMemRaw)) rolledBack=false;
+  if(coachTouched && !rollbackKey(COACH_KEY, prevCoachRaw)) rolledBack=false;
+  if(rolledBack) memCache=prevCache;
+  return {ok:false, memOk:memOk, coachOk:coachOk, rolledBack:rolledBack};
 }
 var lastBackupObj=null, lastBackupText="";
 function downloadBackup(){
@@ -16103,27 +16475,27 @@ if(memImportBtn) memImportBtn.addEventListener("click", function(){
   var msg=$("memImportMsg");
   function showMsg(t, ok){ if(msg){ msg.textContent=t; msg.style.color=ok ? "var(--volt)" : "var(--rose)"; msg.classList.remove("hidden"); } }
   var ta=$("memImportText");
-  var obj=parseBackup(ta ? ta.value : "");
-  if(!obj){ showMsg("That doesn't look like a Stacked backup — check you pasted the whole code or picked the right file.", false); return; }
-  var memIn = obj.memory ? obj.memory : obj;
-  if(!Array.isArray(memIn.history)){ showMsg("That backup has no workout history in it — nothing was restored.", false); return; }
+  var check=parseBackupResult(ta ? ta.value : "");
+  if(!check.ok){ showMsg(check.error, false); return; }
   if(memImportBtn.dataset.armed){
     delete memImportBtn.dataset.armed; memImportBtn.textContent="Restore backup";
-    memCache=memNormalize(memIn); memSave();
-    try{
-      if(obj.coachPlan){ localStorage.setItem(COACH_KEY, JSON.stringify(obj.coachPlan)); }
-      else if(obj.coachPlan===null){ localStorage.removeItem(COACH_KEY); }
-    }catch(e){}
-    showMsg("Backup restored — "+memCache.history.length+" workout"+(memCache.history.length===1?"":"s")+", streak and settings are back. Reloading your Coach and stack…", true);
+    var result=restoreBackup(check);
+    if(!result.ok){
+      showMsg(result.rolledBack
+        ? "Restore didn't save on this device, so nothing was changed. Free up space and try again."
+        : "Restore didn't finish saving and the previous data couldn't be put back cleanly. Export a backup now, then try restoring again.", false);
+      return;
+    }
+    showMsg("Backup restored — "+result.workouts+" workout"+(result.workouts===1?"":"s")+", streak and settings are back. Reloading your Coach and stack…", true);
     toast("Backup restored");
     setTimeout(function(){ try{ location.reload(); }catch(e){ if(typeof renderToday==="function") renderToday(); } },700);
   } else {
+    var inv=backupInventory(check);
     memImportBtn.dataset.armed="1"; memImportBtn.textContent="Tap again to replace this phone's memory";
-    showMsg("This will REPLACE everything saved on this phone with the backup ("+(Array.isArray(memIn.history)?memIn.history.length:0)+" workouts). Tap Restore again to confirm.", true);
+    showMsg("This will REPLACE everything saved on this phone with the backup: "+inv.workouts+" workouts, "+inv.customRoutines+" custom routines, "+inv.yogaFlows+" yoga flows, Coach plan: "+inv.coachPlan+". Tap Restore again to confirm.", true);
     setTimeout(function(){ delete memImportBtn.dataset.armed; memImportBtn.textContent="Restore backup"; },5000);
   }
 });
-
 /* ============ NICKNAME — THE ONE-TIME ASK ============
    Shows on the Stack tab only while no nickname is saved AND the
    question has never been answered or skipped (nicknameAsked).
@@ -25595,7 +25967,7 @@ if(coachLoadBtnEl) coachLoadBtnEl.addEventListener("click", function(){
 var COACH_KEY="stacked.coach.v1";
 var coachPlan=null;        // {sig,title,note,date,ids,routines,wu,cd,received}
 var coachBootToast=null, coachBootMsg=null;
-function coachStore(){ try{ localStorage.setItem(COACH_KEY, JSON.stringify(coachPlan)); }catch(e){} }
+function coachStore(){ return storageSet(COACH_KEY, JSON.stringify(coachPlan)); }
 function coachUnstore(){ try{ localStorage.removeItem(COACH_KEY); }catch(e){} }
 var coachPlanHeld=false;   /* true while today's rest day is holding the plan out of the stack */
 /* Today is a rest day when the ONE shared pick says so — the
@@ -29432,23 +29804,24 @@ if(shareCardBtn) shareCardBtn.addEventListener("click", function(){
 });
 
 /* ============ INIT ============ */
-/* Prevent accidental double-tap / double-click zoom app-wide.
-   Primary protection is touch-action:manipulation + viewport settings.
-   This guard only covers non-interactive background areas so fast taps
-   on buttons/counters (Finished, + rep counter) are never swallowed. */
+/* Double-tap zoom guard, active workout screen only — pinch zoom is
+   left alone everywhere, including mid-workout. Buttons/counters are
+   covered by the scoped touch-action rule; this guard covers the
+   non-interactive background so fast taps are never swallowed. */
 (function(){
   var lastTouchEnd=0;
   document.addEventListener('touchend',function(e){
+    if(!document.body.classList.contains('workout-active')) return;
     if(e.target && e.target.closest && e.target.closest('button,input,select,textarea,a,label,[role="button"],.chip,.switch')) return;
     var now=Date.now();
     if(now-lastTouchEnd<=300){ e.preventDefault(); }
     lastTouchEnd=now;
   },{passive:false});
   document.addEventListener('dblclick',function(e){
+    if(!document.body.classList.contains('workout-active')) return;
     if(e.target && e.target.closest && e.target.closest('button,input,select,textarea,a,label,[role="button"],.chip,.switch')) return;
     e.preventDefault();
   },{passive:false});
-  document.addEventListener('gesturestart',function(e){ e.preventDefault(); });
 })();
 /* Time-of-day greeting under the Stacked name — driven by local time,
    refreshed whenever the Stack tab opens. When the user has saved a
@@ -29493,501 +29866,6 @@ function updateGreeting(){
   else showView("today");
   if(coachBootToast){ toast(coachBootToast); coachBootToast=null; }
   if(coachBootMsg){ var cm=$("coachMsg"); if(cm){ cm.textContent=coachBootMsg; cm.classList.remove("hidden"); } coachBootMsg=null; }
-})();
-</script>
-<style>
-  /* Camera form check (prototype) */
-  #camFormSheet{position:fixed;inset:0;z-index:90;background:rgba(10,14,20,.72);display:flex;align-items:flex-end;justify-content:center;}
-  #camFormSheet.hidden{display:none;}
-  .camform-in{background:var(--panel,#222D39);color:var(--ink,#F3F5F7);width:min(560px,100%);max-height:94dvh;overflow:auto;border-radius:18px 18px 0 0;padding:16px 16px calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));border:1px solid var(--line2,#394654);}
-  .camform-stage{position:relative;border-radius:14px;overflow:hidden;background:#0d1219;aspect-ratio:3/4;max-height:46dvh;margin:10px auto;width:100%;}
-  .camform-stage video,.camform-stage canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1);}
-  .camform-badge{position:absolute;top:10px;left:10px;z-index:2;background:rgba(0,0,0,.55);color:#fff;border-radius:999px;padding:4px 11px;font-size:12.5px;font-weight:700;}
-  .camform-cue{position:absolute;left:10px;right:10px;bottom:10px;z-index:2;background:rgba(0,0,0,.55);color:#fff;border-radius:10px;padding:8px 12px;font-size:15px;font-weight:700;text-align:center;}
-  .camform-cue.good{color:#7ee2a8;} .camform-cue.warn{color:#f5c86b;}
-  .camform-row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;}
-  .camform-row .btn{flex:1;min-height:50px;}
-  .camform-reps{font-size:30px;font-weight:800;line-height:1;}
-  .camform-fam{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;}
-</style>
-<div id="camFormSheet" class="hidden" role="dialog" aria-modal="true" aria-label="Camera form check">
-  <div class="camform-in">
-    <div class="row between" style="display:flex;justify-content:space-between;align-items:center;">
-      <h3 class="runsheet-title" style="margin:0;">Camera form check</h3>
-      <button class="iconbtn" id="camFormClose" type="button" aria-label="Close camera form check">×</button>
-    </div>
-    <p class="muted small" style="margin:4px 0 0;">On-device only. Nothing is recorded or uploaded.</p>
-    <div class="camform-fam hidden" id="camFormFam" role="group" aria-label="Movement to calibrate">
-      <button class="chip" type="button" data-camfam="squat">Squat</button>
-      <button class="chip" type="button" data-camfam="pushup">Push-up</button>
-      <button class="chip" type="button" data-camfam="curl">Curl</button>
-      <button class="chip" type="button" data-camfam="press">Overhead press</button>
-    </div>
-    <div class="camform-stage">
-      <video id="camFormVideo" playsinline muted autoplay></video>
-      <canvas id="camFormCanvas"></canvas>
-      <span class="camform-badge" id="camFormBadge">Camera off</span>
-      <div class="camform-cue" id="camFormCue">Prop your phone up facing you, full body in frame.</div>
-    </div>
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
-      <div><span class="camform-reps" id="camFormReps">0</span> <span class="muted small" id="camFormTarget">reps counted</span></div>
-      <span class="muted small" id="camFormMove"></span>
-    </div>
-    <p class="small" id="camFormStatus" style="font-weight:600;margin:8px 0 0;"></p>
-    <div class="camform-row">
-      <button class="btn" id="camFormCalBtn" type="button">Calibrate</button>
-      <button class="btn primary hidden" id="camFormDoneBtn" type="button">Complete Set</button>
-      <button class="btn" id="camFormStopBtn" type="button">Stop camera</button>
-    </div>
-  </div>
-</div>
-<script>
-/* ============ CAMERA FORM CHECK (prototype) ============
-   Opt-in, on-device pose estimation (MediaPipe Pose lite via
-   CDN, lazy-loaded only when opened). Skeleton overlay, auto
-   rep counting and form cues for squat / push-up / curl /
-   overhead press. Calibrated per person: standing proportions
-   plus each movement's comfortable range, stored additively
-   in stacked.memory.v1 (field camForm) so it rides the backup.
-   Nothing is recorded or uploaded; manual counting is
-   untouched when the camera is off. */
-/*CAMFORM-CORE-START*/
-var CamFormCore=(function(){
-  var LM={nose:0,lSh:11,rSh:12,lEl:13,rEl:14,lWr:15,rWr:16,lHip:23,rHip:24,lKnee:25,rKnee:26,lAnk:27,rAnk:28};
-  var DEFAULT_RANGE={squat:{start:170,peak:80},pushup:{start:165,peak:85},curl:{start:165,peak:35},press:{start:80,peak:170}};
-  function pt(lm,i){ var p=lm&&lm[i]; return (p&&isFinite(p.x)&&isFinite(p.y))?p:null; }
-  function vis(lm,i){ var p=pt(lm,i); return !!p && (p.visibility==null || p.visibility>=0.5); }
-  function angle(a,b,c){ /* degrees at b */
-    if(!a||!b||!c) return null;
-    var v1x=a.x-b.x,v1y=a.y-b.y,v2x=c.x-b.x,v2y=c.y-b.y;
-    var d=Math.hypot(v1x,v1y)*Math.hypot(v2x,v2y); if(!d) return null;
-    var cos=Math.max(-1,Math.min(1,(v1x*v2x+v1y*v2y)/d));
-    return Math.acos(cos)*180/Math.PI;
-  }
-  function mid(a,b){ return (a&&b)?{x:(a.x+b.x)/2,y:(a.y+b.y)/2}:null; }
-  function dist(a,b){ return (a&&b)?Math.hypot(a.x-b.x,a.y-b.y):null; }
-  function avg2(x,y){ if(x==null) return y; if(y==null) return x; return (x+y)/2; }
-  function classify(name){
-    var n=String(name||"").toLowerCase();
-    if(/push[-\s]?up|pushup/.test(n)) return "pushup";
-    if(/overhead press|shoulder press|military press|strict press|arnold press|push press|z press/.test(n)) return "press";
-    if(/curl/.test(n) && !/leg curl|hamstring curl|nordic/.test(n)) return "curl";
-    if(/squat/.test(n)) return "squat";
-    return null;
-  }
-  /* Primary joint angle for a family, or null if not visible. */
-  function sideAngle(lm,a,b,c){
-    /* Only trust a side whose three joints are actually seen;
-       the far side in a side view is guessed by the model. */
-    if(!(vis(lm,a)&&vis(lm,b)&&vis(lm,c))) return null;
-    return angle(pt(lm,a),pt(lm,b),pt(lm,c));
-  }
-  function metric(lm,fam){
-    if(!lm) return null;
-    var l=null,r=null;
-    if(fam==="squat"){ l=sideAngle(lm,LM.lHip,LM.lKnee,LM.lAnk); r=sideAngle(lm,LM.rHip,LM.rKnee,LM.rAnk); }
-    else if(fam==="pushup"||fam==="curl"||fam==="press"){
-      l=sideAngle(lm,LM.lSh,LM.lEl,LM.lWr); r=sideAngle(lm,LM.rSh,LM.rEl,LM.rWr);
-    } else return null;
-    if(l!=null&&r!=null) return (l+r)/2;
-    return l!=null?l:r;
-  }
-  /* Normalized position 0=start, 1=peak, from calibrated range. */
-  function position(angleVal,range){
-    if(angleVal==null||!range||range.start===range.peak) return null;
-    return (range.start-angleVal)/(range.start-range.peak);
-  }
-  function RepCounter(){
-    this.count=0; this.armed=false; this.peakP=0; this.lastCue=null;
-  }
-  RepCounter.prototype.feed=function(p){
-    this.lastCue=null;
-    if(p==null||!isFinite(p)) return this.count;
-    if(p>this.peakP) this.peakP=p;
-    if(!this.armed && p>=0.75){ this.armed=true; }
-    else if(!this.armed && this.peakP>=0.45 && p<=this.peakP-0.3){
-      this.lastCue="short"; this.peakP=p; /* turned around early */
-    }
-    if(this.armed && p<=0.25){
-      this.count++; this.armed=false; this.peakP=p; this.lastCue="rep";
-    }
-    if(p<=0.1 && !this.armed) this.peakP=Math.max(p,0);
-    return this.count;
-  };
-  /* Standing proportions, normalized by body height in frame. */
-  function proportions(lm){
-    var nose=pt(lm,LM.nose), sh=mid(pt(lm,LM.lSh),pt(lm,LM.rSh)),
-        hip=mid(pt(lm,LM.lHip),pt(lm,LM.rHip)),
-        ank=mid(pt(lm,LM.lAnk),pt(lm,LM.rAnk));
-    if(!nose||!sh||!hip||!ank) return null;
-    var height=Math.abs(ank.y-nose.y); if(height<0.3) return null;
-    var leg=avg2(dist(pt(lm,LM.lHip),pt(lm,LM.lKnee))+dist(pt(lm,LM.lKnee),pt(lm,LM.lAnk)),
-                 dist(pt(lm,LM.rHip),pt(lm,LM.rKnee))+dist(pt(lm,LM.rKnee),pt(lm,LM.rAnk)));
-    var arm=avg2(dist(pt(lm,LM.lSh),pt(lm,LM.lEl))+dist(pt(lm,LM.lEl),pt(lm,LM.lWr)),
-                 dist(pt(lm,LM.rSh),pt(lm,LM.rEl))+dist(pt(lm,LM.rEl),pt(lm,LM.rWr)));
-    function r(v){ return v==null?null:Math.round(v/height*1000)/1000; }
-    return {height:Math.round(height*1000)/1000, torso:r(dist(sh,hip)), leg:r(leg), arm:r(arm),
-            shoulderW:r(dist(pt(lm,LM.lSh),pt(lm,LM.rSh))),
-            hipW:r(dist(pt(lm,LM.lHip),pt(lm,LM.rHip))),
-            stanceW:r(Math.abs(pt(lm,LM.lAnk).x-pt(lm,LM.rAnk).x))};
-  }
-  function fullBodyVisible(lm){
-    return [LM.nose,LM.lSh,LM.rSh,LM.lHip,LM.rHip,LM.lKnee,LM.rKnee,LM.lAnk,LM.rAnk]
-      .every(function(i){ return vis(lm,i); });
-  }
-  /* Range from observed min/max angle during calibration reps.
-     Start = extended end, peak = flexed end (press inverted). */
-  function rangeFromObserved(fam,minA,maxA){
-    if(minA==null||maxA==null||maxA-minA<25) return null;
-    var pad=(maxA-minA)*0.08;
-    if(fam==="press") return {start:Math.round(minA+pad),peak:Math.round(maxA-pad)};
-    return {start:Math.round(maxA-pad),peak:Math.round(minA+pad)};
-  }
-  function torsoLeanDeg(lm){
-    var sh=mid(pt(lm,LM.lSh),pt(lm,LM.rSh)), hip=mid(pt(lm,LM.lHip),pt(lm,LM.rHip));
-    if(!sh||!hip) return null;
-    return Math.atan2(Math.abs(sh.x-hip.x),Math.abs(hip.y-sh.y))*180/Math.PI;
-  }
-  /* One short cue, or null. cal = stored calibration or null. */
-  function formCue(lm,fam,p,cal){
-    if(!lm) return null;
-    if(fam==="squat"&&p!=null&&p>0.4&&pt(lm,LM.lKnee)&&pt(lm,LM.rKnee)&&pt(lm,LM.lAnk)&&pt(lm,LM.rAnk)){
-      var kneeW=Math.abs(pt(lm,LM.lKnee).x-pt(lm,LM.rKnee).x),
-          ankW=Math.abs(pt(lm,LM.lAnk).x-pt(lm,LM.rAnk).x);
-      if(ankW>0.02&&kneeW/ankW<0.65) return "Knees out";
-      var lean=torsoLeanDeg(lm); if(lean!=null&&lean>50) return "Chest up";
-    }
-    if(fam==="pushup"){
-      var sh=mid(pt(lm,LM.lSh),pt(lm,LM.rSh)),hip=mid(pt(lm,LM.lHip),pt(lm,LM.rHip)),
-          ank=mid(pt(lm,LM.lAnk),pt(lm,LM.rAnk));
-      if(sh&&hip&&ank&&Math.abs(ank.x-sh.x)>0.05){
-        var lineY=sh.y+(ank.y-sh.y)*((hip.x-sh.x)/(ank.x-sh.x));
-        if(hip.y-lineY>0.05) return "Hips up — straight line";
-        if(lineY-hip.y>0.05) return "Hips down a little";
-      }
-    }
-    if(fam==="curl"&&pt(lm,LM.lEl)&&pt(lm,LM.lSh)&&pt(lm,LM.rEl)&&pt(lm,LM.rSh)){
-      var drift=avg2(Math.abs(pt(lm,LM.lEl).x-pt(lm,LM.lSh).x),
-                     Math.abs(pt(lm,LM.rEl).x-pt(lm,LM.rSh).x));
-      var upper=avg2(dist(pt(lm,LM.lSh),pt(lm,LM.lEl)),dist(pt(lm,LM.rSh),pt(lm,LM.rEl)));
-      if(drift!=null&&upper&&drift/upper>0.55) return "Elbows pinned — no swing";
-    }
-    if(fam==="press"&&p!=null&&p>0.7){
-      var lean2=torsoLeanDeg(lm); if(lean2!=null&&lean2>22) return "Ribs down — don't lean back";
-    }
-    return null;
-  }
-  return {LM:LM,DEFAULT_RANGE:DEFAULT_RANGE,angle:angle,classify:classify,metric:metric,
-          position:position,RepCounter:RepCounter,proportions:proportions,
-          fullBodyVisible:fullBodyVisible,rangeFromObserved:rangeFromObserved,formCue:formCue};
-})();
-/*CAMFORM-CORE-END*/
-(function(){
-  var sheet=document.getElementById("camFormSheet"); if(!sheet) return;
-  var video=document.getElementById("camFormVideo"), canvas=document.getElementById("camFormCanvas"),
-      cueEl=document.getElementById("camFormCue"), badge=document.getElementById("camFormBadge"),
-      statusEl=document.getElementById("camFormStatus"), repsEl=document.getElementById("camFormReps"),
-      targetEl=document.getElementById("camFormTarget"), moveEl=document.getElementById("camFormMove"),
-      famRow=document.getElementById("camFormFam"), doneBtn=document.getElementById("camFormDoneBtn");
-  var stream=null, pose=null, rafId=null, sending=false, running=false;
-  var mode="idle"; /* idle | stand | range | count */
-  var fam=null, counter=null, calSamples=[], rangeObs=null, standFrames=0;
-  var lastStepKey=null, cueHoldUntil=0, forceCal=false;
-  var BONES=[[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24],[23,25],[25,27],[24,26],[26,28]];
-  function cal(){ try{ var m=memLoad(); return (m&&m.camForm&&typeof m.camForm==="object")?m.camForm:null; }catch(e){ return null; } }
-  function saveCal(c){ try{ var m=memLoad(); m.camForm=c; memSave(); }catch(e){} syncSettings(); }
-  function rangeFor(f){
-    var c=cal();
-    if(c&&c.ranges&&c.ranges[f]) return c.ranges[f];
-    return CamFormCore.DEFAULT_RANGE[f]||null;
-  }
-  function setCue(t,kind){ cueEl.textContent=t; cueEl.className="camform-cue"+(kind?" "+kind:""); }
-  function setStatus(t){ statusEl.textContent=t||""; }
-  function currentStep(){
-    try{ return (typeof curStep==="function")?curStep():null; }catch(e){ return null; }
-  }
-  function inWorkout(){ var st=currentStep(); return !!(typeof S!=="undefined"&&S&&S.phase==="work"&&st); }
-  function syncFamChips(){
-    famRow.querySelectorAll("[data-camfam]").forEach(function(b){
-      b.classList.toggle("on", b.getAttribute("data-camfam")===fam);
-    });
-  }
-  function syncSettings(){
-    var el=document.getElementById("camFormCalStatus"); if(!el) return;
-    var c=cal();
-    if(c&&c.props){
-      var done=Object.keys(c.ranges||{});
-      el.textContent="Calibrated to you"+(done.length?(" · range set for "+done.join(", ")):"")+".";
-    } else el.textContent="Not calibrated yet — first camera use walks you through it.";
-  }
-  function loadPoseLib(){
-    return new Promise(function(resolve,reject){
-      if(window.Pose) return resolve();
-      var s=document.createElement("script");
-      s.src="https://cdn.jsdelivr.net/npm/@mediapipe/pose@0.5.1675469404/pose.js";
-      s.onload=function(){ window.Pose?resolve():reject(new Error("pose lib")); };
-      s.onerror=function(){ reject(new Error("pose lib")); };
-      document.head.appendChild(s);
-    });
-  }
-  function startCamera(){
-    if(running) return Promise.resolve();
-    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
-      setCue("Camera isn't available here — manual counting still works.","warn");
-      setStatus("Needs a secure page (https) and a camera."); return Promise.reject(new Error("no camera"));
-    }
-    setStatus("Loading pose model…");
-    return loadPoseLib().then(function(){
-      return navigator.mediaDevices.getUserMedia({video:{facingMode:"user",width:{ideal:480},height:{ideal:640}},audio:false});
-    }).then(function(st){
-      stream=st; video.srcObject=st;
-      return video.play().catch(function(){});
-    }).then(function(){
-      if(!pose){
-        pose=new window.Pose({locateFile:function(f){
-          return "https://cdn.jsdelivr.net/npm/@mediapipe/pose@0.5.1675469404/"+f;
-        }});
-        pose.setOptions({modelComplexity:0,smoothLandmarks:true,minDetectionConfidence:0.5,minTrackingConfidence:0.5});
-        pose.onResults(onResults);
-      }
-      running=true; badge.textContent="● Camera on"; setStatus("");
-      loop();
-    }).catch(function(err){
-      badge.textContent="Camera off";
-      if(err&&err.name==="NotAllowedError") setCue("Camera permission denied — manual counting still works.","warn");
-      else setCue("Couldn't start the camera/model — manual counting still works.","warn");
-      setStatus("Check connection for the first model download, then try again.");
-      stopCamera();
-    });
-  }
-  function stopCamera(){
-    running=false;
-    if(rafId) cancelAnimationFrame(rafId); rafId=null;
-    if(stream){ stream.getTracks().forEach(function(t){ t.stop(); }); stream=null; }
-    video.srcObject=null; badge.textContent="Camera off";
-    var ctx=canvas.getContext("2d"); if(ctx) ctx.clearRect(0,0,canvas.width,canvas.height);
-  }
-  function loop(){
-    if(!running) return;
-    rafId=requestAnimationFrame(loop);
-    if(sending||video.readyState<2) return;
-    sending=true;
-    pose.send({image:video}).catch(function(){}).then(function(){ sending=false; });
-  }
-  function drawSkeleton(lm){
-    var w=canvas.clientWidth||300,h=canvas.clientHeight||400;
-    if(canvas.width!==w*2){ canvas.width=w*2; canvas.height=h*2; }
-    var ctx=canvas.getContext("2d"); ctx.clearRect(0,0,canvas.width,canvas.height);
-    if(!lm) return;
-    /* object-fit:cover crops the video; map normalized landmark
-       coords through the same crop so the skeleton sits on you. */
-    var vw=video.videoWidth||canvas.width, vh=video.videoHeight||canvas.height;
-    var sc=Math.max(canvas.width/vw,canvas.height/vh);
-    var ox=(canvas.width-vw*sc)/2, oy=(canvas.height-vh*sc)/2;
-    function X(p){ return ox+p.x*vw*sc; } function Y(p){ return oy+p.y*vh*sc; }
-    ctx.strokeStyle="#1196EA"; ctx.lineWidth=5; ctx.lineCap="round";
-    BONES.forEach(function(b){
-      var a=lm[b[0]],c=lm[b[1]]; if(!a||!c) return;
-      ctx.beginPath(); ctx.moveTo(X(a),Y(a));
-      ctx.lineTo(X(c),Y(c)); ctx.stroke();
-    });
-    ctx.fillStyle="#7ee2a8";
-    [11,12,13,14,15,16,23,24,25,26,27,28].forEach(function(i){
-      var p=lm[i]; if(!p) return;
-      ctx.beginPath(); ctx.arc(X(p),Y(p),7,0,7); ctx.fill();
-    });
-  }
-  function beginStand(){
-    mode="stand"; calSamples=[]; standFrames=0;
-    setCue("Stand tall, full body in frame — hold still.");
-    setStatus("Calibrating to you…");
-  }
-  function beginRange(){
-    if(!fam){ setCue("Pick a movement to calibrate.","warn"); return; }
-    mode="range"; rangeObs={min:null,max:null,frames:0,samples:[],startedAt:Date.now()};
-    var label={squat:"Squat to your comfortable depth and stand, twice, slow.",
-               pushup:"Do two slow push-ups through your full range.",
-               curl:"Curl through your full range twice, slow.",
-               press:"Press overhead through your full range twice, slow."}[fam];
-    setCue(label); setStatus("Range calibration — "+fam);
-  }
-  function finishStand(samples){
-    /* Median of every held-still frame, not one noisy frame. */
-    var all=(Array.isArray(samples)?samples:[samples]).map(function(l){ return CamFormCore.proportions(l); })
-      .filter(function(p){ return !!p; });
-    var props=null;
-    if(all.length){
-      props={};
-      ["height","torso","leg","arm","shoulderW","hipW","stanceW"].forEach(function(k){
-        var vs=all.map(function(p){ return p[k]; }).filter(function(v){ return v!=null; }).sort(function(a,b){ return a-b; });
-        props[k]=vs.length?vs[Math.floor(vs.length/2)]:null;
-      });
-      if(!props.height) props=null;
-    }
-    if(!props){ beginStand(); return; }
-    var c=cal()||{ranges:{}};
-    c.props=props; c.ts=Date.now(); if(!c.ranges) c.ranges={};
-    saveCal(c);
-    setStatus("Got your proportions.");
-    if(fam&&(forceCal||!c.ranges[fam])) beginRange();
-    else { mode="count"; resetCounter(); setCue("Calibrated. Go."); }
-  }
-  function finishRange(){
-    var lo=rangeObs.min, hi=rangeObs.max;
-    if(rangeObs.samples.length>=20){
-      /* 5th/95th percentile: one glitch frame can't stretch your range. */
-      var ss=rangeObs.samples.slice().sort(function(a,b){ return a-b; });
-      lo=ss[Math.floor(ss.length*0.05)]; hi=ss[Math.floor(ss.length*0.95)];
-    }
-    var r=CamFormCore.rangeFromObserved(fam,lo,hi);
-    if(!r){ setCue("Didn't catch a full range — try two slow reps again.","warn"); beginRange(); return; }
-    var c=cal()||{ranges:{}}; if(!c.ranges) c.ranges={};
-    c.ranges[fam]=r; c.ts=Date.now(); saveCal(c); forceCal=false;
-    mode="count"; resetCounter();
-    setCue("Calibrated to your range. Go.","good"); setStatus("");
-  }
-  function resetCounter(){
-    counter=new CamFormCore.RepCounter();
-    repsEl.textContent="0";
-    var st=currentStep();
-    targetEl.textContent=(inWorkout()&&st&&st.type==="r")?("/ "+st.amount+" reps"):"reps counted";
-    moveEl.textContent=fam?(fam==="pushup"?"Push-up":fam.charAt(0).toUpperCase()+fam.slice(1)):"";
-    lastStepKey=stepKey();
-  }
-  function stepKey(){
-    var st=currentStep(); if(!st||typeof S==="undefined"||!S) return null;
-    return S.i+"|"+st.name+"|"+(st.setNum||"");
-  }
-  function onResults(res){
-    var lm=res&&res.poseLandmarks;
-    drawSkeleton(lm);
-    if(!lm){ if(mode==="count") setCue("Step into frame — full body visible.","warn"); return; }
-    if(mode==="stand"){
-      if(CamFormCore.fullBodyVisible(lm)){
-        calSamples.push(lm); standFrames++;
-        setCue("Hold still… "+Math.min(100,Math.round(standFrames/45*100))+"%");
-        if(standFrames>=45) finishStand(calSamples);
-      } else setCue("Full body in frame — head to feet.","warn");
-      return;
-    }
-    if(mode==="range"){
-      var a=CamFormCore.metric(lm,fam);
-      if(a!=null){
-        rangeObs.min=rangeObs.min==null?a:Math.min(rangeObs.min,a);
-        rangeObs.max=rangeObs.max==null?a:Math.max(rangeObs.max,a);
-        rangeObs.frames++; rangeObs.samples.push(a);
-        var span=(rangeObs.max-rangeObs.min), elapsed=Date.now()-rangeObs.startedAt;
-        setCue("Keep going slow… range "+Math.round(span)+"°");
-        /* Two slow reps, then lock it in; 20s cap so a smaller
-           comfortable range still calibrates instead of hanging. */
-        if((elapsed>7000&&span>=40)||elapsed>20000) finishRange();
-      }
-      return;
-    }
-    if(mode!=="count") return;
-    /* Movement changed under us (next set/exercise): re-aim. */
-    if(inWorkout()&&stepKey()!==lastStepKey){
-      var st=currentStep(), nf=CamFormCore.classify(st&&st.name);
-      if(nf!==fam){ fam=nf; syncFamChips(); }
-      resetCounter();
-      if(fam&&!(cal()&&cal().ranges&&cal().ranges[fam])){ beginRange(); return; }
-    }
-    if(!fam){ setCue("Camera counting works on squats, push-ups, curls and overhead press.","warn"); return; }
-    var ang=CamFormCore.metric(lm,fam);
-    var p=CamFormCore.position(ang,rangeFor(fam));
-    if(p==null){ setCue("Can't see the working joints — adjust the angle.","warn"); return; }
-    var before=counter.count;
-    counter.feed(p);
-    if(counter.count!==before){
-      repsEl.textContent=counter.count;
-      setCue("Rep "+counter.count+" ✓","good"); cueHoldUntil=Date.now()+900;
-      if(inWorkout()&&typeof setRepDone==="function"){
-        try{ setRepDone(counter.count); }catch(e){}
-        var st2=currentStep();
-        if(st2&&st2.type==="r"&&counter.count>=st2.amount){ closeSheet(); return; }
-      }
-    } else if(counter.lastCue==="short"&&Date.now()>cueHoldUntil){
-      setCue(fam==="squat"?"A little deeper":fam==="press"?"Press all the way up":"Full range — all the way","warn");
-      cueHoldUntil=Date.now()+1200;
-    } else if(Date.now()>cueHoldUntil){
-      var cue=CamFormCore.formCue(lm,fam,p,cal());
-      if(cue){ setCue(cue,"warn"); cueHoldUntil=Date.now()+1200; }
-      else if(p>0.75) setCue("Good depth ✓","good");
-      else setCue("Tracking you — go.");
-    }
-  }
-  function openSheet(standalone){
-    sheet.classList.remove("hidden");
-    forceCal=!!standalone;
-    var st=currentStep();
-    if(!standalone&&inWorkout()){
-      fam=CamFormCore.classify(st&&st.name);
-      /* Unsupported move: show the picker so they can still use it. */
-      famRow.classList.toggle("hidden",!!fam);
-      if(!fam) fam="squat";
-      doneBtn.classList.remove("hidden");
-    } else {
-      fam=fam||"squat";
-      famRow.classList.remove("hidden");
-      doneBtn.classList.add("hidden");
-    }
-    syncFamChips(); resetCounter();
-    startCamera().then(function(){
-      if(!running) return;
-      var c=cal();
-      if(forceCal||!c||!c.props) beginStand();
-      else if(fam&&!(c.ranges&&c.ranges[fam])) beginRange();
-      else { mode="count"; setCue(fam?"Tracking you — go.":"Camera counting works on squats, push-ups, curls and overhead press."); }
-    });
-  }
-  function closeSheet(){
-    sheet.classList.add("hidden");
-    stopCamera(); mode="idle";
-  }
-  var moreBtn=document.getElementById("moreCamForm");
-  if(moreBtn) moreBtn.addEventListener("click",function(){
-    if(typeof closeRunMore==="function") closeRunMore();
-    openSheet(false);
-  });
-  var recalBtn=document.getElementById("camFormRecalBtn");
-  if(recalBtn) recalBtn.addEventListener("click",function(){ openSheet(true); });
-  var clearBtn=document.getElementById("camFormClearBtn");
-  if(clearBtn) clearBtn.addEventListener("click",function(){
-    saveCal(null); syncSettings();
-    if(typeof toast==="function") toast("Camera calibration cleared");
-  });
-  document.getElementById("camFormClose").addEventListener("click",closeSheet);
-  document.getElementById("camFormStopBtn").addEventListener("click",function(){
-    stopCamera(); mode="idle"; setCue("Camera off. Manual counting still works.");
-  });
-  document.getElementById("camFormCalBtn").addEventListener("click",function(){
-    var go=function(){ forceCal=true; beginStand(); };
-    if(running) go(); else startCamera().then(function(){ if(running) go(); });
-  });
-  doneBtn.addEventListener("click",function(){
-    var st=currentStep();
-    closeSheet();
-    if(st&&typeof setRepDone==="function"&&typeof exactRepStep==="function"&&exactRepStep(st)){
-      setRepDone(Math.max(counter?counter.count:0,0));
-      if(counter&&st.amount&&counter.count<st.amount&&typeof openRepConfirm==="function") openRepConfirm();
-    } else if(typeof completeSet==="function") completeSet(true);
-  });
-  famRow.querySelectorAll("[data-camfam]").forEach(function(b){
-    b.addEventListener("click",function(){
-      fam=b.getAttribute("data-camfam"); syncFamChips(); resetCounter();
-      if(running){
-        var c=cal();
-        if(!c||!c.props) beginStand();
-        else if(!(c.ranges&&c.ranges[fam])) beginRange();
-        else mode="count";
-      }
-    });
-  });
-  document.addEventListener("visibilitychange",function(){
-    if(document.hidden&&running){ stopCamera(); mode="idle"; }
-  });
-  syncSettings();
-  window.CamForm={core:CamFormCore,open:openSheet,close:closeSheet};
 })();
 </script>
 </body>
