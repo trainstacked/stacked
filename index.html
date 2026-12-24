@@ -13,6 +13,74 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<script>
+/* ===== Anonymous usage pings (GoatCounter) =====
+   Counts visits and workout starts/finishes only — no name, no
+   account, no personal data, no workout details, no cookies, no
+   localStorage. Disclosed in History & Backup. Fire-and-forget:
+   a blocked/offline counter can never delay or break a workout.
+   Only the live host counts, so dev/localhost and preview copies
+   never pollute the numbers. Do Not Track is respected.
+   ONE-LINE FILL-IN: set GOATCOUNTER_SITE to the site code from
+   the GoatCounter account (the part before .goatcounter.com).
+   While it is empty, pings are a safe no-op and nothing loads. */
+var GOATCOUNTER_SITE = "stacked";
+(function(){
+  var queue=[], loaded=false, dead=false;
+  function allowed(){
+    try{
+      if(!GOATCOUNTER_SITE) return false;
+      if(location.hostname!=="trainstacked.github.io") return false;
+      if(navigator.doNotTrack==="1" || window.doNotTrack==="1") return false;
+      return true;
+    }catch(e){ return false; }
+  }
+  function flush(){
+    if(!loaded) return;
+    while(queue.length){
+      var name=queue.shift();
+      try{ window.goatcounter.count({path:name, event:true}); }catch(e){}
+    }
+  }
+  window.ping=function(name){
+    try{
+      if(dead || !allowed() || !name) return;
+      queue.push(String(name));
+      flush();
+    }catch(e){}
+  };
+  /* Once-per-run dedupe: pingRunStart/pingRunFinish each fire at
+     most once until the next run starts. */
+  var lastRunToken=null, finished=false;
+  window.pingRunStart=function(isYoga, runToken){
+    try{
+      if(runToken!=null && runToken===lastRunToken) return;
+      lastRunToken=(runToken!=null ? runToken : Date.now());
+      finished=false;
+      window.ping(isYoga ? "yoga-started" : "workout-started");
+    }catch(e){}
+  };
+  window.pingRunFinish=function(){
+    try{
+      if(finished) return; finished=true;
+      window.ping("workout-finished");
+    }catch(e){}
+  };
+  try{
+    if(!allowed()){ dead=true; return; }
+    var sc=document.createElement("script");
+    sc.async=true;
+    sc.src="https://gc.zgo.at/count.js";
+    sc.setAttribute("data-goatcounter","https://"+GOATCOUNTER_SITE+".goatcounter.com/count");
+    sc.onload=function(){ loaded=true; flush(); };
+    sc.onerror=function(){ dead=true; queue=[]; };
+    (document.head||document.documentElement).appendChild(sc);
+    /* If the counter never arrives (blocked/slow), drop queued
+       events rather than holding them forever. */
+    setTimeout(function(){ if(!loaded){ dead=true; queue=[]; } }, 10000);
+  }catch(e){ dead=true; }
+})();
+</script>
 <style>
   /* ===== MASTER DESIGN SYSTEM (Phase 1) — default theme tokens.
      Matte charcoal surfaces, metallic blue accent, subtle borders.
@@ -3050,6 +3118,7 @@ try{ if("audioSession" in navigator) navigator.audioSession.type="transient"; }c
       <div style="margin-top:12px;border-top:1px solid var(--line);padding-top:10px;">
         <label class="flabel" style="margin:0 0 4px;">Back up your memory</label>
         <p class="muted small" style="margin:0 0 8px;">Your streak, history, weights, goals and settings live only in this browser — clearing browser data wipes them. Export a backup and keep it safe; import it on a new phone to get everything back.</p>
+        <p class="muted small" style="margin:0 0 8px;">Stacked counts anonymous visits and workout starts/finishes so we know if anyone's using it. No name, no account, no personal data, nothing about your workouts leaves your phone.</p>
         <div class="row wrap" style="gap:8px;">
           <button class="btn primary" id="memExport" type="button">Export backup</button>
           <button class="btn" id="memImportToggle" type="button" aria-expanded="false" aria-controls="memImportWrap">Import backup</button>
@@ -11089,7 +11158,7 @@ var POSE_IMG={
  "glute bridge":"assets/poses/glute-bridge-cam.jpg",
  "chair pose":"assets/poses/chair-pose.jpg","chair pose flow":"assets/poses/chair-pose.jpg",
  "cobra pose":"assets/poses/cobra-pose.jpg",
- "downward dog":"assets/poses/downward-facing-dog.jpg","downward facing dog":"assets/poses/downward-facing-dog.jpg",
+ "downward dog":"assets/poses/downward-facing-dog-shanti.jpg","downward facing dog":"assets/poses/downward-facing-dog-shanti.jpg",
  "eagle pose":"assets/poses/eagle-pose.jpg",
  "figure four stretch":"assets/poses/figure-four-stretch.jpg","supine figure four":"assets/poses/figure-four-stretch.jpg",
  "half split":"assets/poses/half-split.jpg","low lunge to half split flow":"assets/poses/half-split.jpg",
@@ -11100,7 +11169,7 @@ var POSE_IMG={
  "forearm plank":"assets/poses/plank-pose.jpg","high plank":"assets/poses/plank-pose.jpg","plank shoulder tap":"assets/poses/plank-pose.jpg","plank shoulder taps":"assets/poses/plank-pose.jpg",
  "knee down plank":"assets/poses/knee-down-plank.jpg","knee plank":"assets/poses/knee-down-plank.jpg","knee down forearm plank":"assets/poses/knee-down-plank.jpg",
  "seated forward fold":"assets/poses/seated-forward-fold.jpg",
- "standing forward fold":"assets/poses/standing-forward-fold.jpg",
+ "standing forward fold":"assets/poses/standing-forward-fold-shanti.jpg",
  "sun salutation":"assets/poses/sun-salutation.jpg","sun salutation flow":"assets/poses/sun-salutation.jpg",
  "supine butterfly":"assets/poses/supine-butterfly.jpg",
  "supine twist":"assets/poses/supine-twist.jpg",
@@ -11121,7 +11190,8 @@ var POSE_IMG={
  "butterfly stretch":"assets/poses/butterfly-stretch.jpg","butterfly pose":"assets/poses/butterfly-stretch.jpg",
  "chest shoulder opener":"assets/poses/chest-opener.jpg","chest opener":"assets/poses/chest-opener.jpg",
  "eagle arms":"assets/poses/eagle-arms.jpg",
- "cat cow":"assets/poses/cat-cow.jpg","gentle flow cat cow to child s pose":"assets/poses/cat-cow.jpg",
+ "cat cow":"assets/poses/cat-cow-shanti.jpg","gentle flow cat cow to child s pose":"assets/poses/cat-cow-shanti.jpg",
+ "mountain pose":"assets/poses/mountain-pose.jpg","mountain pose breathing":"assets/poses/mountain-pose.jpg",
  "kettlebell two hand swing":"assets/poses/kettlebell-swing.jpg","kettlebell dead stop swing":"assets/poses/kettlebell-swing.jpg","kettlebell single arm swing":"assets/poses/kettlebell-swing.jpg",
  "kettlebell deadlift":"assets/poses/kettlebell-deadlift.jpg",
  "kettlebell romanian deadlift":"assets/poses/kettlebell-romanian-deadlift.jpg",
@@ -11129,7 +11199,7 @@ var POSE_IMG={
  "kettlebell halo":"assets/poses/kettlebell-halo.jpg",
  "turkish get up":"assets/poses/turkish-get-up.jpg","half turkish get up":"assets/poses/turkish-get-up.jpg",
  "dead bug":"assets/poses/dead-bug.jpg","dead bug heel tap":"assets/poses/dead-bug-heel-tap.jpg","kettlebell dead bug":"assets/poses/kettlebell-dead-bug.jpg","weighted dead bug":"assets/poses/dead-bug.jpg",
- "pallof press":"assets/poses/band-pallof-press.jpg","band pallof press":"assets/poses/band-pallof-press.jpg",
+ "pallof press":"assets/poses/band-pallof-press.jpg","band pallof press":"assets/poses/band-pallof-press.jpg","resistance band row":"assets/poses/resistance-band-row-cam.jpg",
  "band pull apart":"assets/poses/band-pull-apart.jpg",
  "banded clamshell":"assets/poses/banded-clamshell.jpg",
  "banded glute bridge":"assets/poses/banded-glute-bridge.jpg",
@@ -11140,7 +11210,7 @@ var POSE_IMG={
  "barbell deadlift":"assets/poses/barbell-deadlift.jpg",
  "barbell front squat":"assets/poses/barbell-front-squat.jpg",
  "hollow hold":"assets/poses/hollow-hold.jpg","hollow rock":"assets/poses/hollow-hold.jpg",
- "pike push up":"assets/poses/pike-push-up.jpg","elevated pike push up":"assets/poses/pike-push-up.jpg",
+ "pike push up":"assets/poses/pike-push-up-cam.jpg","elevated pike push up":"assets/poses/pike-push-up-cam.jpg",
  "bulgarian split squat":"assets/poses/bulgarian-split-squat.jpg","dumbbell bulgarian split squat":"assets/poses/bulgarian-split-squat.jpg",
  "plank drag":"assets/poses/plank-drag.jpg",
  "nordic curl eccentric":"assets/poses/nordic-curl-cam.jpg",
@@ -11152,7 +11222,7 @@ var POSE_IMG={
  "windshield wipers":"assets/poses/windshield-wipers-cam.jpg","frog pump":"assets/poses/frog-pump.jpg",
  "hamstring bridge walkout":"assets/poses/hamstring-bridge-walkout-cam.jpg","towel leg curl":"assets/poses/towel-leg-curl-cam.jpg","lateral squat shuffle":"assets/poses/lateral-squat-shuffle-cam.jpg","leg swings":"assets/poses/leg-swings-cam.jpg","lunge with a twist":"assets/poses/lunge-with-a-twist-cam.jpg","paused push up":"assets/poses/paused-push-up-cam.jpg","pistol squat":"assets/poses/pistol-squat-cam.jpg","planche lean":"assets/poses/planche-lean-cam.jpg","plank jack":"assets/poses/plank-jack-cam.jpg","plank reach":"assets/poses/plank-reach-cam.jpg","pogo hops":"assets/poses/pogo-hops-cam.jpg","pulse squats":"assets/poses/pulse-squats-cam.jpg","seated knee tuck":"assets/poses/seated-knee-tuck-cam.jpg","shadow boxing":"assets/poses/shadow-boxing-cam.jpg",
  "shrimp squat":"assets/poses/shrimp-squat-cam.jpg",
- "side lying hip abduction left":"assets/poses/side-lying-hip-abduction-left-cam.jpg","side lying hip abduction right":"assets/poses/side-lying-hip-abduction-right-cam.jpg","side lying leg raise":"assets/poses/side-lying-leg-raise-cam.jpg","single leg calf raise":"assets/poses/single-leg-calf-raise-cam.jpg","single leg glute bridge left":"assets/poses/single-leg-glute-bridge-left-cam.jpg","single leg glute bridge right":"assets/poses/single-leg-glute-bridge-right-cam.jpg","single leg hip thrust":"assets/poses/single-leg-hip-thrust-cam.jpg",
+ "side lying hip abduction left":"assets/poses/side-lying-hip-abduction-left-cam.jpg","side lying hip abduction right":"assets/poses/side-lying-hip-abduction-right-cam.jpg","side lying leg raise":"assets/poses/side-lying-leg-raise-cam.jpg","single leg calf raise":"assets/poses/single-leg-calf-raise-cam.jpg","single leg glute bridge left":"assets/poses/single-leg-glute-bridge-left-cam.jpg","single leg glute bridge right":"assets/poses/single-leg-glute-bridge-right-cam.jpg","single leg hip thrust":"assets/poses/single-leg-hip-thrust-cam.jpg","sit through":"assets/poses/sit-through-cam.jpg","skater jump":"assets/poses/skater-jump-cam.jpg","skull crusher":"assets/poses/skull-crusher-cam.jpg","lat pulldown":"assets/poses/lat-pulldown-cam.jpg","seated row machine":"assets/poses/seated-row-machine-cam.jpg","leg press":"assets/poses/leg-press-cam.jpg","slow eccentric calf raise":"assets/poses/slow-eccentric-calf-raise-cam.jpg","standing glute kickback":"assets/poses/standing-glute-kickback-cam.jpg","standing oblique crunch":"assets/poses/standing-oblique-crunch-cam.jpg","star jump":"assets/poses/star-jump-cam.jpg","supported reverse lunge":"assets/poses/supported-reverse-lunge-cam.jpg","toe walk carry":"assets/poses/toe-walk-carry-cam.jpg","tuck jump":"assets/poses/tuck-jump-cam.jpg","wall angel":"assets/poses/wall-angel-cam.jpg","wall sit march":"assets/poses/wall-sit-march-cam.jpg","wall triceps press":"assets/poses/wall-triceps-press-cam.jpg","wall walk up":"assets/poses/wall-walk-up-cam.jpg","strict pull up":"assets/poses/strict-pull-up-cam.jpg",
  "bear crawl hold":"assets/poses/bear-crawl-hold.jpg","plank to down dog":"assets/poses/plank-to-down-dog-cam.jpg",
  "prone snow angel":"assets/poses/prone-snow-angel-cam.jpg","prone y raise":"assets/poses/prone-y-raise-cam.jpg",
  "prone t raise":"assets/poses/prone-t-raise-cam.jpg","prone w press":"assets/poses/prone-w-press-cam.jpg",
@@ -11194,12 +11264,12 @@ var POSE_IMG={
  "dumbbell one arm row":"assets/poses/dumbbell-one-arm-row.jpg",
  "dumbbell floor fly":"assets/poses/dumbbell-floor-fly.jpg",
  "wall push up":"assets/poses/wall-push-up.jpg",
- "incline push up":"assets/poses/incline-push-up.jpg",
- "standard push up":"assets/poses/standard-push-up.jpg","push up":"assets/poses/standard-push-up.jpg",
+ "incline push up":"assets/poses/incline-push-up-cam.jpg",
+ "standard push up":"assets/poses/standard-push-up-cam.jpg","push up":"assets/poses/standard-push-up-cam.jpg",
  "negative push up":"assets/poses/negative-push-up.jpg",
- "wide grip push up":"assets/poses/wide-grip-push-up.jpg",
+ "wide grip push up":"assets/poses/wide-grip-push-up-cam.jpg",
  "staggered push up":"assets/poses/staggered-push-up.jpg",
- "decline push up":"assets/poses/decline-push-up.jpg",
+ "decline push up":"assets/poses/decline-push-up-cam.jpg",
  "single leg push up":"assets/poses/single-leg-push-up.jpg",
  "close grip push up":"assets/poses/close-grip-push-up.jpg",
  "sphinx push up":"assets/poses/sphinx-push-up.jpg",
@@ -11234,7 +11304,7 @@ var POSE_IMG={
  "bodyweight squat":"assets/poses/bodyweight-squat.jpg",
  "narrow squat":"assets/poses/narrow-squat.jpg",
  "sumo squat":"assets/poses/sumo-squat.jpg",
- "jump squat":"assets/poses/jump-squat.jpg",
+ "jump squat":"assets/poses/jump-squat.jpg","jump rope":"assets/poses/jump-rope-cam.jpg","fast feet":"assets/poses/fast-feet-cam.jpg","jump rope fast feet":"assets/poses/fast-feet-cam.jpg",
  "split squat":"assets/poses/split-squat.jpg",
  "forward lunge":"assets/poses/forward-lunge.jpg",
  /* Alternating Forward Lunges (Jeremy-supplied 2026-12-05): his own
@@ -11252,7 +11322,7 @@ var POSE_IMG={
     its picture. */
  "knee to elbow push up":"assets/poses/knee-to-elbow-push-up.jpg",
  "knee push up":"assets/poses/knee-push-up.jpg",
- "diamond push up":"assets/poses/diamond-push-up.jpg",
+ "diamond push up":"assets/poses/diamond-push-up-cam.jpg",
  "hand release push up":"assets/poses/hand-release-push-up.jpg",
  /* Batch 4 (installed 2026-12-05): the ten confident pictures from
     the Batch 4 previews, installed whole and uncropped, exactly as
@@ -11268,7 +11338,10 @@ var POSE_IMG={
  "step up":"assets/poses/step-up.jpg","step ups":"assets/poses/step-up.jpg",
  "wall sit":"assets/poses/wall-sit.jpg",
  "donkey kick":"assets/poses/donkey-kick-cam.jpg","donkey kicks":"assets/poses/donkey-kick-cam.jpg",
- "standing calf raise":"assets/poses/standing-calf-raise.jpg",
+ "standing calf raise":"assets/poses/standing-calf-raise-cam.jpg",
+ "leg extension":"assets/poses/leg-extension-cam.jpg",
+ "lying leg curl":"assets/poses/lying-leg-curl-cam.jpg",
+ "seated leg curl":"assets/poses/seated-leg-curl-cam.jpg",
  "burpee":"assets/poses/burpee.jpg",
  "squat thrust":"assets/poses/squat-thrust-cam.jpg",
  "jumping jacks":"assets/poses/jumping-jacks.jpg",
@@ -11314,7 +11387,7 @@ var POSE_IMG={
  "alternating knee strike":"assets/poses/alternating-knee-strike.jpg",
  "alternating reverse lunges":"assets/poses/alternating-reverse-lunges.jpg",
  "alternating kettlebell curl":"assets/poses/alternating-kettlebell-curl.jpg",
- "assisted pull up":"assets/poses/assisted-pull-up.jpg",
+ "assisted pull up":"assets/poses/assisted-pull-up-cam.jpg",
  "back extension":"assets/poses/back-extension.jpg",
  "band biceps curl":"assets/poses/band-biceps-curl.jpg",
  "band chest press":"assets/poses/band-chest-press.jpg",
@@ -11368,12 +11441,12 @@ var POSE_IMG={
     exactly as sliced. Each carries its own baked-in black
     direction arrows, so none of these gets a POSE_ARROWS overlay. */
  "scissor kicks":"assets/poses/scissor-kicks.jpg",
- "chin up":"assets/poses/chin-up.jpg",
+ "chin up":"assets/poses/chin-up-cam.jpg","neutral grip pull up":"assets/poses/neutral-grip-pull-up-cam.jpg","wide grip pull up":"assets/poses/wide-grip-pull-up-cam.jpg","pull up negative":"assets/poses/pull-up-negative-cam.jpg","scapular pull up":"assets/poses/scapular-pull-up-cam.jpg","l sit pull up":"assets/poses/l-sit-pull-up-cam.jpg",
  "clamshell":"assets/poses/clamshell.jpg",
  "close grip lat pulldown":"assets/poses/close-grip-lat-pulldown.jpg",
  "curtsy lunge left":"assets/poses/curtsy-lunge-left.jpg",
  "curtsy lunge right":"assets/poses/curtsy-lunge-right.jpg",
- "dead hang":"assets/poses/dead-hang.jpg",
+ "dead hang":"assets/poses/dead-hang-cam.jpg",
  "decline diamond push up":"assets/poses/decline-diamond-push-up.jpg",
  "dolphin push up":"assets/poses/dolphin-push-up.jpg",
  /* Cam batch 8 (installed 2026-12-06): ten pictures sliced from
@@ -11944,8 +12017,8 @@ var POSE_IMG={
     its own Cam picture, donkey-kick-cam.jpg. (Donkey Kicks
     L/R later merged into one entry sharing that poster, and
     her donkey-kick.jpg was deleted.) */
- "single leg glute bridge":"assets/poses/single-leg-glute-bridge.jpg",
-};
+ "single leg glute bridge":"assets/poses/single-leg-glute-bridge.jpg","towel pull up":"assets/poses/towel-pull-up-cam.jpg",
+"treadmill hiit intervals":"assets/poses/treadmill-hiit-cam.jpg","stationary bike hiit intervals":"assets/poses/stationary-bike-hiit-cam.jpg","cardio treadmill hiit intervals":"assets/poses/treadmill-hiit-cam.jpg","rowing machine easy pace":"assets/poses/rowing-easy-cam.jpg","rowing machine hiit intervals":"assets/poses/rowing-hiit-cam.jpg","rowing machine steady pace":"assets/poses/rowing-steady-cam.jpg","stair climber hiit intervals":"assets/poses/stair-climber-hiit-cam.jpg"};
 function poseFor(name){ var f=POSE_IMG[poseKey(name)]; return f || null; }
 /* Workout-side media key: routine steps sometimes carry a
    structural prefix ("Round 1 — Mountain Climbers",
@@ -11991,13 +12064,24 @@ var POSE_VID={
  "cat cow":"assets/motion/cat-cow.mp4","gentle flow cat cow to child s pose":"assets/motion/cat-cow.mp4",
  "sun salutation":"assets/motion/sun-salutation.mp4","sun salutation flow":"assets/motion/sun-salutation.mp4",
  "chaturanga":"assets/motion/chaturanga.mp4","chaturanga flow":"assets/motion/chaturanga.mp4",
- "eagle arms":"assets/motion/eagle-arms.mp4"
+ "eagle arms":"assets/motion/eagle-arms.mp4",
+ "mountain pose":"assets/motion/mountain-pose.mp4","mountain pose breathing":"assets/motion/mountain-pose.mp4",
+ "standing forward fold":"assets/motion/standing-forward-fold.mp4",
+ "downward dog":"assets/motion/downward-facing-dog.mp4","downward facing dog":"assets/motion/downward-facing-dog.mp4",
+ "child s pose":"assets/motion/childs-pose.mp4",
+ "cobra pose":"assets/motion/cobra-pose.mp4",
+ "warrior ii":"assets/motion/warrior-ii.mp4",
+ "triangle pose":"assets/motion/triangle-pose.mp4",
+ "tree pose":"assets/motion/tree-pose.mp4",
+ "bridge pose":"assets/motion/bridge-pose.mp4",
+ "pigeon pose":"assets/motion/pigeon-pose.mp4"
 };
 var CAM_ANIM={
  /* Batch 1 (2026-12-12): swing, push-up, get-up pilots + goblet
     squat, deadlift, single-arm row, glute bridge from the v4 list. */
  "kettlebell two hand swing":"assets/anim/kettlebell-two-hand-swing.mp4",
- "standard push up":"assets/anim/standard-push-up.mp4","push up":"assets/anim/standard-push-up.mp4",
+ "standard push up":"assets/anim/standard-push-up.mp4",
+ "incline push up":"assets/anim/incline-push-up.mp4","decline push up":"assets/anim/decline-push-up.mp4","push up":"assets/anim/standard-push-up.mp4",
  "turkish get up":"assets/anim/turkish-get-up.mp4",
  "kettlebell goblet squat":"assets/anim/kettlebell-goblet-squat.mp4",
  "kettlebell deadlift":"assets/anim/kettlebell-deadlift.mp4",
@@ -12039,7 +12123,7 @@ var CAM_ANIM={
  "burpee":"assets/anim/burpee.mp4",
  "arnold press":"assets/anim/arnold-press.mp4",
  "bird dog":"assets/anim/bird-dog.mp4",
- "jump squat":"assets/anim/jump-squat.mp4",
+ "jump squat":"assets/anim/jump-squat.mp4","jump rope":"assets/anim/jump-rope.mp4","fast feet":"assets/anim/fast-feet.mp4","jump rope fast feet":"assets/anim/fast-feet.mp4",
  "kettlebell clean press":"assets/anim/kettlebell-clean-and-press.mp4",
  "kettlebell russian twist":"assets/anim/kettlebell-russian-twist.mp4",
  "plank drag":"assets/anim/plank-dumbbell-drag.mp4",
@@ -12123,7 +12207,7 @@ var CAM_ANIM={
  /* Batch 16 (2026-12-17): Scout GIFs; lateral = side steps with
     arrows (Jeremy-approved on this one), monster = forward motion.
     Posters extracted, replacing her stills (deleted, zero refs). */
- "banded lateral walk":"assets/anim/banded-lateral-walk.mp4",
+ "banded lateral walk":"assets/anim/banded-lateral-walk.mp4","resistance band row":"assets/anim/resistance-band-row.mp4",
  "banded monster walk":"assets/anim/banded-monster-walk.mp4",
  /* Batch 17 (2026-12-17): Scout GIF. Poster extracted,
     replacing her still (deleted, zero refs). */
@@ -12155,8 +12239,8 @@ var CAM_ANIM={
 "seated knee tuck":"assets/anim/seated-knee-tuck.mp4",
 "shadow boxing":"assets/anim/shadow-boxing.mp4",
  "shrimp squat":"assets/anim/shrimp-squat.mp4",
- "side lying hip abduction left":"assets/anim/side-lying-hip-abduction-left.mp4","side lying hip abduction right":"assets/anim/side-lying-hip-abduction-right.mp4","side lying leg raise":"assets/anim/side-lying-leg-raise.mp4","single leg calf raise":"assets/anim/single-leg-calf-raise.mp4","single leg glute bridge left":"assets/anim/single-leg-glute-bridge-left.mp4","single leg glute bridge right":"assets/anim/single-leg-glute-bridge-right.mp4","single leg hip thrust":"assets/anim/single-leg-hip-thrust.mp4"
-};
+ "side lying hip abduction left":"assets/anim/side-lying-hip-abduction-left.mp4","side lying hip abduction right":"assets/anim/side-lying-hip-abduction-right.mp4","side lying leg raise":"assets/anim/side-lying-leg-raise.mp4","single leg calf raise":"assets/anim/single-leg-calf-raise.mp4","single leg glute bridge left":"assets/anim/single-leg-glute-bridge-left.mp4","single leg glute bridge right":"assets/anim/single-leg-glute-bridge-right.mp4","single leg hip thrust":"assets/anim/single-leg-hip-thrust.mp4","sit through":"assets/anim/sit-through.mp4","skater jump":"assets/anim/skater-jump.mp4","skull crusher":"assets/anim/skull-crusher.mp4","lat pulldown":"assets/anim/lat-pulldown.mp4","seated row machine":"assets/anim/seated-row-machine.mp4","leg press":"assets/anim/leg-press.mp4","standing calf raise":"assets/anim/standing-calf-raise.mp4","slow eccentric calf raise":"assets/anim/slow-eccentric-calf-raise.mp4","standing glute kickback":"assets/anim/standing-glute-kickback.mp4","standing oblique crunch":"assets/anim/standing-oblique-crunch.mp4","star jump":"assets/anim/star-jump.mp4","supported reverse lunge":"assets/anim/supported-reverse-lunge.mp4","toe walk carry":"assets/anim/toe-walk-carry.mp4","tuck jump":"assets/anim/tuck-jump.mp4","wall angel":"assets/anim/wall-angel.mp4","wall sit march":"assets/anim/wall-sit-march.mp4","wall triceps press":"assets/anim/wall-triceps-press.mp4","wall walk up":"assets/anim/wall-walk-up.mp4","strict pull up":"assets/anim/strict-pull-up.mp4","chin up":"assets/anim/chin-up.mp4","assisted pull up":"assets/anim/assisted-pull-up.mp4","neutral grip pull up":"assets/anim/neutral-grip-pull-up.mp4","wide grip pull up":"assets/anim/wide-grip-pull-up.mp4","pull up negative":"assets/anim/pull-up-negative.mp4","scapular pull up":"assets/anim/scapular-pull-up.mp4","dead hang":"assets/anim/dead-hang.mp4","l sit pull up":"assets/anim/l-sit-pull-up.mp4","diamond push up":"assets/anim/diamond-push-up.mp4","wide grip push up":"assets/anim/wide-grip-push-up.mp4","towel pull up":"assets/anim/towel-pull-up.mp4","leg extension":"assets/anim/leg-extension.mp4","lying leg curl":"assets/anim/lying-leg-curl.mp4","seated leg curl":"assets/anim/seated-leg-curl.mp4",
+"treadmill hiit intervals":"assets/anim/treadmill-hiit.mp4","stationary bike hiit intervals":"assets/anim/stationary-bike-hiit.mp4","cardio treadmill hiit intervals":"assets/anim/treadmill-hiit.mp4","rowing machine easy pace":"assets/anim/rowing-easy.mp4","rowing machine hiit intervals":"assets/anim/rowing-hiit.mp4","rowing machine steady pace":"assets/anim/rowing-steady.mp4","stair climber hiit intervals":"assets/anim/stair-climber-hiit.mp4"};
 /* Raw demo lookup for the workout side (Motions shelf claims);
    vidFor() is the reduced-motion-gated version surfaces play. */
 function animFor(name){ return mediaLookup(POSE_VID,name) || mediaLookup(CAM_ANIM,name) || null; }
@@ -12200,7 +12284,7 @@ var YOGA_STEP_IMG={
     modified. */
  "glute bridge":"assets/poses/bridge-pose.jpg",
  "bridge with interlaced hands":"assets/poses/bridge-pose.jpg",
- "supported bridge":"assets/poses/bridge-pose.jpg"
+ "supported bridge":"assets/poses/bridge-pose.jpg","bridge pose":"assets/poses/bridge-pose.jpg"
 };
 function yogaVidFor(name){
   if(REDUCED_MOTION) return null;
@@ -12333,11 +12417,11 @@ document.addEventListener("load", function(e){
   }
 }, true);
 var POSE_GUIDE=[
- ["Boat Pose","assets/poses/boat-pose.jpg"],["Bridge Pose","assets/poses/bridge-pose.jpg"],["Cat-Cow","assets/poses/cat-cow.jpg","assets/motion/cat-cow.mp4"],["Chair Pose","assets/poses/chair-pose.jpg"],
- ["Cobra Pose","assets/poses/cobra-pose.jpg"],["Downward-Facing Dog","assets/poses/downward-facing-dog.jpg"],["Eagle Pose","assets/poses/eagle-pose.jpg"],
+ ["Boat Pose","assets/poses/boat-pose.jpg"],["Bridge Pose","assets/poses/bridge-pose.jpg"],["Cat-Cow","assets/poses/cat-cow-shanti.jpg","assets/motion/cat-cow.mp4"],["Chair Pose","assets/poses/chair-pose.jpg"],
+ ["Cobra Pose","assets/poses/cobra-pose.jpg"],["Downward-Facing Dog","assets/poses/downward-facing-dog-shanti.jpg"],["Eagle Pose","assets/poses/eagle-pose.jpg"],
  ["Figure-Four Stretch","assets/poses/figure-four-stretch.jpg"],["Half Split","assets/poses/half-split.jpg"],["Happy Baby","assets/poses/happy-baby.jpg"],["Legs-Up-the-Wall","assets/poses/legs-up-the-wall.jpg"],
  ["Low Lunge","assets/poses/low-lunge.jpg"],["Pigeon Pose","assets/poses/pigeon-pose.jpg"],["Plank Pose","assets/poses/plank-pose.jpg"],
- ["Seated Forward Fold","assets/poses/seated-forward-fold.jpg"],["Standing Forward Fold","assets/poses/standing-forward-fold.jpg"],["Sun Salutation","assets/poses/sun-salutation.jpg","assets/motion/sun-salutation.mp4"],
+ ["Seated Forward Fold","assets/poses/seated-forward-fold.jpg"],["Standing Forward Fold","assets/poses/standing-forward-fold-shanti.jpg","assets/motion/standing-forward-fold.mp4"],["Sun Salutation","assets/poses/sun-salutation.jpg","assets/motion/sun-salutation.mp4"],
  ["Supine Butterfly","assets/poses/supine-butterfly.jpg"],["Supine Twist","assets/poses/supine-twist.jpg"],["Thread the Needle","assets/poses/thread-the-needle.jpg"],
  ["Tree Pose","assets/poses/tree-pose.jpg"],["Triangle Pose","assets/poses/triangle-pose.jpg"],["Warrior I","assets/poses/warrior-i.jpg"],["Warrior II","assets/poses/warrior-ii.jpg"],["Warrior III","assets/poses/warrior-iii.jpg"],
  ["Tabletop Hover","assets/poses/tabletop-hover.jpg"],["Bird Dog","assets/poses/bird-dog.jpg","assets/motion/bird-dog.mp4"],["Side Plank","assets/poses/side-plank.jpg"],["Knee-Down Side Plank","assets/poses/knee-down-side-plank.jpg"],
@@ -12556,12 +12640,12 @@ var GALLERY_EX_PICS=[
  ["Dumbbell One-Arm Row","assets/poses/dumbbell-one-arm-row.jpg"],
  ["Dumbbell Floor Fly","assets/poses/dumbbell-floor-fly.jpg"],
  ["Wall Push-Up","assets/poses/wall-push-up.jpg"],
- ["Incline Push-Up","assets/poses/incline-push-up.jpg"],
- ["Standard Push-Up","assets/poses/standard-push-up.jpg"],
+ ["Incline Push-Up","assets/poses/incline-push-up-cam.jpg"],
+ ["Standard Push-Up","assets/poses/standard-push-up-cam.jpg"],
  ["Negative Push-Up","assets/poses/negative-push-up.jpg"],
- ["Wide-Grip Push-Up","assets/poses/wide-grip-push-up.jpg"],
+ ["Wide-Grip Push-Up","assets/poses/wide-grip-push-up-cam.jpg"],
  ["Staggered Push-Up","assets/poses/staggered-push-up.jpg"],
- ["Decline Push-Up","assets/poses/decline-push-up.jpg"],
+ ["Decline Push-Up","assets/poses/decline-push-up-cam.jpg"],
  ["Single-Leg Push-Up","assets/poses/single-leg-push-up.jpg"],
  ["Close-Grip Push-Up","assets/poses/close-grip-push-up.jpg"],
  ["Sphinx Push-Up","assets/poses/sphinx-push-up.jpg"],
@@ -12597,13 +12681,13 @@ var GALLERY_EX_PICS=[
  ["Lateral Lunge","assets/poses/lateral-lunge.jpg"],
  ["Knee-to-Elbow Push-Up","assets/poses/knee-to-elbow-push-up.jpg"],
  ["Knee Push-Up","assets/poses/knee-push-up.jpg"],
- ["Diamond Push-Up","assets/poses/diamond-push-up.jpg"],
- ["Pike Push-Up","assets/poses/pike-push-up.jpg"],
+ ["Diamond Push-Up","assets/poses/diamond-push-up-cam.jpg"],
+ ["Pike Push-Up","assets/poses/pike-push-up-cam.jpg"],
  ["Hand-Release Push-Up","assets/poses/hand-release-push-up.jpg"],
  ["Step-Up","assets/poses/step-up.jpg"],
  ["Wall Sit","assets/poses/wall-sit.jpg"],
  ["Donkey Kick","assets/poses/donkey-kick-cam.jpg"],
- ["Standing Calf Raise","assets/poses/standing-calf-raise.jpg"],
+ ["Standing Calf Raise","assets/poses/standing-calf-raise-cam.jpg"],
  ["Burpee","assets/poses/burpee.jpg"],
  ["Squat Thrust","assets/poses/squat-thrust-cam.jpg"],
  ["Jumping Jacks","assets/poses/jumping-jacks.jpg"],
@@ -12634,7 +12718,7 @@ var GALLERY_EX_PICS=[
  ["Alternating Knee Strike","assets/poses/alternating-knee-strike.jpg"],
  ["Alternating Reverse Lunges","assets/poses/alternating-reverse-lunges.jpg"],
  ["Alternating Kettlebell Curl","assets/poses/alternating-kettlebell-curl.jpg"],
- ["Assisted Pull-Up","assets/poses/assisted-pull-up.jpg"],
+ ["Assisted Pull-Up","assets/poses/assisted-pull-up-cam.jpg"],
  ["Back Extension","assets/poses/back-extension.jpg"],
  ["Band Biceps Curl","assets/poses/band-biceps-curl.jpg"],
  ["Band Chest Press","assets/poses/band-chest-press.jpg"],
@@ -14269,6 +14353,7 @@ function beginWorkout(grabWeights){
      signature clips now — inside the tap, so iOS lets them play
      when the timer calls for them later. */
   S.voice=pickRunVoice(); S.restIx=0;
+  try{ pingRunStart(S.voice==="shanti", S.startAt); }catch(e){}
   preloadClips(S.voice);
   /* buildSteps just captured any session-only amount adjustments
      into the run's steps — they were one-time, so the overlays
@@ -14736,6 +14821,7 @@ function finishSession(){
     if(st.warm){ wuP++; if(st._out==="done") wuD++; }
   });
   if(typeof recordFinish==="function") recordFinish(S.names, done, skipped, mins, doneMoves, {planned:planned, partial:isPartial, missed:missedMoves, setLogs:setLogs, note:(S.note||""), cd:{planned:cdP, done:cdD}, wu:{planned:wuP, done:wuD}});
+  if(done>0){ try{ pingRunFinish(); }catch(e){} }
   var dd=$("doneDetail");
   if(dd){
     var _reps=0; setLogs.forEach(function(sl){ if(typeof sl.actual==="number") _reps+=sl.actual; });
@@ -14801,6 +14887,7 @@ function startRunSession(r){
   if(r && typeof promoteCoachRoutine==="function") promoteCoachRoutine(r);
   if(runTickInt){ clearInterval(runTickInt); runTickInt=null; }
   RS={r:r, laps:[], startAt:Date.now(), paused:false, pauseStart:0, pausedAccum:0};
+  try{ pingRunStart(false, RS.startAt); }catch(e){}
   waGetCtx(); // unlock the one audio context on the tap (run dings render on it too)
   showView("run");
   $("runTitle").textContent=r.name;
@@ -14878,6 +14965,7 @@ function finishRunSession(logIt){
      by its timestamp) with the distance and average pace; skipping
      it leaves the entry exactly as logged here. */
   recordRunFinish(r, elSec, 0, durs);
+  try{ pingRunFinish(); }catch(e){}
   pendingRun={name:r.name, elSec:elSec, durs:durs.slice(), ts:lastFinishTs};
   var mins=Math.max(1, Math.round(elSec/60));
   $("dSets").textContent=durs.length; $("dMins").textContent=mins; $("dSkip").textContent=0;
